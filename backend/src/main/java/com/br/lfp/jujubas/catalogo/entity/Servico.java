@@ -1,6 +1,5 @@
-package com.br.lfp.jujubas.catalogo;
+package com.br.lfp.jujubas.catalogo.entity;
 
-import com.br.lfp.jujubas.auth.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -25,8 +24,11 @@ import lombok.ToString;
 
 import java.math.BigDecimal;
 
+import com.br.lfp.jujubas.auth.entity.Usuario;
+
 /**
- * Serviço e variação oferecidos no catálogo do salão, com preço padrão e recorrência opcional.
+ * Serviço e variação oferecidos no catálogo do salão, com preço padrão e
+ * recorrência opcional.
  */
 @Entity
 @Table(name = "servico")

@@ -1,4 +1,4 @@
-package com.br.lfp.jujubas.auth;
+package com.br.lfp.jujubas.auth.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,4 +1,4 @@
-package com.br.lfp.jujubas.agenda;
+package com.br.lfp.jujubas.agenda.entity;
 
 /**
  * Estados válidos do ciclo de vida de um atendimento no salão.

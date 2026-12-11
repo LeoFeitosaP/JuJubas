@@ -1,6 +1,5 @@
-package com.br.lfp.jujubas.financeiro;
+package com.br.lfp.jujubas.agenda.entity;
 
-import com.br.lfp.jujubas.auth.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,10 +10,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -23,20 +20,22 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+
+import com.br.lfp.jujubas.catalogo.entity.Servico;
 
 /**
- * Despesa operacional registrada para o salão, associada obrigatoriamente a uma conta.
+ * Item de serviço executado em um atendimento, preservando o preço praticado na
+ * ocasião.
  */
 @Entity
-@Table(name = "despesa")
+@Table(name = "item_atendimento")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString(exclude = "usuario")
-public class Despesa {
+@ToString(exclude = { "atendimento", "servico" })
+public class ItemAtendimento {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,34 +43,26 @@ public class Despesa {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
-
-    @NotBlank
-    @Size(max = 255)
-    @Column(name = "descricao", nullable = false, length = 255)
-    private String descricao;
+    @JoinColumn(name = "atendimento_id", nullable = false)
+    private Atendimento atendimento;
 
     @NotNull
-    @Positive
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "servico_id", nullable = false)
+    private Servico servico;
+
+    @NotNull
+    @PositiveOrZero
     @Digits(integer = 8, fraction = 2)
-    @Column(name = "valor", nullable = false, precision = 10, scale = 2)
-    private BigDecimal valor;
-
-    @NotNull
-    @Column(name = "data", nullable = false)
-    private LocalDate data;
-
-    @Size(max = 100)
-    @Column(name = "categoria", length = 100)
-    private String categoria;
+    @Column(name = "preco_praticado", nullable = false, precision = 10, scale = 2)
+    private BigDecimal precoPraticado;
 
     @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof Despesa other)) {
+        if (!(o instanceof ItemAtendimento other)) {
             return false;
         }
         return id != null && id.equals(other.getId());

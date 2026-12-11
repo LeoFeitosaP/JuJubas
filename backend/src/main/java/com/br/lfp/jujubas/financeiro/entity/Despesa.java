@@ -1,6 +1,5 @@
-package com.br.lfp.jujubas.cliente;
+package com.br.lfp.jujubas.financeiro.entity;
 
-import com.br.lfp.jujubas.auth.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -10,8 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,20 +21,24 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.br.lfp.jujubas.auth.entity.Usuario;
+
 /**
- * Cliente atendida no salão, vinculada obrigatoriamente a uma conta proprietária.
+ * Despesa operacional registrada para o salão, associada obrigatoriamente a uma
+ * conta.
  */
 @Entity
-@Table(name = "cliente")
+@Table(name = "despesa")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @ToString(exclude = "usuario")
-public class Cliente {
+public class Despesa {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,27 +50,30 @@ public class Cliente {
     private Usuario usuario;
 
     @NotBlank
-    @Size(max = 150)
-    @Column(name = "nome", nullable = false, length = 150)
-    private String nome;
+    @Size(max = 255)
+    @Column(name = "descricao", nullable = false, length = 255)
+    private String descricao;
 
-    @NotBlank
-    @Size(max = 20)
-    @Column(name = "telefone", nullable = false, length = 20)
-    private String telefone;
+    @NotNull
+    @Positive
+    @Digits(integer = 8, fraction = 2)
+    @Column(name = "valor", nullable = false, precision = 10, scale = 2)
+    private BigDecimal valor;
 
-    @Column(name = "data_nascimento")
-    private LocalDate dataNascimento;
+    @NotNull
+    @Column(name = "data", nullable = false)
+    private LocalDate data;
 
-    @Column(name = "observacoes_gerais", columnDefinition = "TEXT")
-    private String observacoesGerais;
+    @Size(max = 100)
+    @Column(name = "categoria", length = 100)
+    private String categoria;
 
     @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof Cliente other)) {
+        if (!(o instanceof Despesa other)) {
             return false;
         }
         return id != null && id.equals(other.getId());

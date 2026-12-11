@@ -1,12 +1,13 @@
 package com.br.lfp.jujubas.domain;
 
-import com.br.lfp.jujubas.agenda.Atendimento;
-import com.br.lfp.jujubas.agenda.ItemAtendimento;
-import com.br.lfp.jujubas.agenda.StatusAtendimento;
-import com.br.lfp.jujubas.auth.Usuario;
-import com.br.lfp.jujubas.catalogo.Servico;
-import com.br.lfp.jujubas.cliente.Cliente;
-import com.br.lfp.jujubas.financeiro.Despesa;
+import com.br.lfp.jujubas.agenda.entity.Atendimento;
+import com.br.lfp.jujubas.agenda.entity.ItemAtendimento;
+import com.br.lfp.jujubas.agenda.entity.StatusAtendimento;
+import com.br.lfp.jujubas.auth.entity.Usuario;
+import com.br.lfp.jujubas.catalogo.entity.Servico;
+import com.br.lfp.jujubas.cliente.entity.Cliente;
+import com.br.lfp.jujubas.financeiro.entity.Despesa;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -59,8 +60,7 @@ class DomainEntitiesMappingTest {
             Servico.class,
             Atendimento.class,
             ItemAtendimento.class,
-            Despesa.class
-    );
+            Despesa.class);
 
     @BeforeAll
     static void setUpValidator() {
@@ -83,8 +83,7 @@ class DomainEntitiesMappingTest {
                 Servico.class, "servico",
                 Atendimento.class, "atendimento",
                 ItemAtendimento.class, "item_atendimento",
-                Despesa.class, "despesa"
-        );
+                Despesa.class, "despesa");
 
         expectedTables.forEach((entityClass, tableName) -> {
             assertNotNull(entityClass.getAnnotation(Entity.class), entityClass.getSimpleName() + " deve ter @Entity");
@@ -115,8 +114,7 @@ class DomainEntitiesMappingTest {
                 Atendimento.class.getDeclaredField("cliente"), "cliente_id",
                 ItemAtendimento.class.getDeclaredField("atendimento"), "atendimento_id",
                 ItemAtendimento.class.getDeclaredField("servico"), "servico_id",
-                Despesa.class.getDeclaredField("usuario"), "usuario_id"
-        );
+                Despesa.class.getDeclaredField("usuario"), "usuario_id");
 
         int manyToOneCount = 0;
         for (Class<?> entityClass : ALL_ENTITIES) {
@@ -148,8 +146,7 @@ class DomainEntitiesMappingTest {
                 Servico.class.getDeclaredField("precoPadrao"),
                 Atendimento.class.getDeclaredField("valorTotal"),
                 ItemAtendimento.class.getDeclaredField("precoPraticado"),
-                Despesa.class.getDeclaredField("valor")
-        );
+                Despesa.class.getDeclaredField("valor"));
 
         for (Field field : monetaryFields) {
             assertEquals(BigDecimal.class, field.getType());
@@ -188,8 +185,7 @@ class DomainEntitiesMappingTest {
     void deveMapearStatusAtendimentoEEnumString() throws NoSuchFieldException {
         assertEquals(
                 List.of(StatusAtendimento.AGENDADO, StatusAtendimento.CONCLUIDO, StatusAtendimento.CANCELADO),
-                Arrays.asList(StatusAtendimento.values())
-        );
+                Arrays.asList(StatusAtendimento.values()));
 
         Field statusField = Atendimento.class.getDeclaredField("status");
         Enumerated enumerated = statusField.getAnnotation(Enumerated.class);

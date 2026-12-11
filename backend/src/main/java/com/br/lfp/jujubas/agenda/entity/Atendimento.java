@@ -1,7 +1,8 @@
-package com.br.lfp.jujubas.agenda;
+package com.br.lfp.jujubas.agenda.entity;
 
-import com.br.lfp.jujubas.auth.Usuario;
-import com.br.lfp.jujubas.cliente.Cliente;
+import com.br.lfp.jujubas.auth.entity.Usuario;
+import com.br.lfp.jujubas.cliente.entity.Cliente;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -32,7 +33,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Agendamento ou atendimento realizado no salão, com ficha técnica e itens executados.
+ * Agendamento ou atendimento realizado no salão, com ficha técnica e itens
+ * executados.
  */
 @Entity
 @Table(name = "atendimento")
@@ -41,7 +43,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString(exclude = {"usuario", "cliente", "itens"})
+@ToString(exclude = { "usuario", "cliente", "itens" })
 public class Atendimento {
 
     @Id
@@ -83,7 +85,8 @@ public class Atendimento {
     private List<ItemAtendimento> itens = new ArrayList<>();
 
     /**
-     * Adiciona um item ao atendimento mantendo a referência bidirecional sincronizada.
+     * Adiciona um item ao atendimento mantendo a referência bidirecional
+     * sincronizada.
      */
     public void adicionarItem(ItemAtendimento item) {
         if (item == null) {
@@ -94,7 +97,8 @@ public class Atendimento {
     }
 
     /**
-     * Remove um item do atendimento desfazendo a referência bidirecional para habilitar orphanRemoval.
+     * Remove um item do atendimento desfazendo a referência bidirecional para
+     * habilitar orphanRemoval.
      */
     public void removerItem(ItemAtendimento item) {
         if (item == null) {
