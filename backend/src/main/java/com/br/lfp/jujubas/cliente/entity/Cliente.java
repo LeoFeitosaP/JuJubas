@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -61,6 +62,22 @@ public class Cliente {
 
     @Column(name = "observacoes_gerais", columnDefinition = "TEXT")
     private String observacoesGerais;
+
+    @Builder.Default
+    @NotNull
+    @Column(name = "ativo", nullable = false)
+    private Boolean ativo = Boolean.TRUE;
+
+    @PrePersist
+    void prePersist() {
+        if (ativo == null) {
+            ativo = Boolean.TRUE;
+        }
+    }
+
+    public void inativar() {
+        this.ativo = Boolean.FALSE;
+    }
 
     @Override
     public boolean equals(Object o) {
