@@ -75,6 +75,7 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll();
                     if (authProperties.openapiPublic()) {
                         auth.requestMatchers(
+                                "/v3/api-docs",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll();
