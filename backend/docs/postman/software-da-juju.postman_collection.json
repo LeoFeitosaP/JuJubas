@@ -1,25 +1,131 @@
 {
   "info": {
     "_postman_id": "8e11c5f0-8a4e-4d5e-a10d-9d4f7b122026",
-    "name": "Software da Juju — Semana 2 (Auth, Clientes e Catálogo)",
-    "description": "Coleção Postman Collection v2.1 (compatível com Postman e Insomnia) cobrindo todos os 13 endpoints da Semana 2 (Auth, Clientes, Catálogo de Serviços e Isolamento de Domínio entre Cabeleireira A e B). Já possui variáveis embutidas com dados sintéticos locais e geração automática de e-mails únicos nos cadastros: basta executar as requisições em ordem.",
+    "name": "Software da Juju — API Completa (Auth, Clientes, Catálogo, Agenda e Ficha Técnica)",
+    "description": "Coleção Postman Collection v2.1 (compatível com Postman e Insomnia) cobrindo todos os 20 endpoints das Semanas 2 e 3 (Auth, Clientes, Catálogo de Serviços, Agenda/Atendimentos com Preço Praticado, Transições de Status, Ficha Técnica/Histórico da Cliente e Isolamento Multi-tenant entre Cabeleireira A e B). Todas as variáveis, headers e payloads já estão pré-configurados com dados sintéticos locais e geração automática de e-mails únicos: basta executar as requisições em ordem, sem editar body ou header.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
-    { "key": "nomeA", "value": "Juliana Silva", "type": "string" },
-    { "key": "emailA", "value": "juju.teste@salao.local", "type": "string" },
-    { "key": "senhaA", "value": "TesteSemana2!A", "type": "string" },
-    { "key": "nomeB", "value": "Carla Souza", "type": "string" },
-    { "key": "emailB", "value": "carla.teste@salao.local", "type": "string" },
-    { "key": "senhaB", "value": "TesteSemana2!B", "type": "string" },
-    { "key": "token", "value": "", "type": "string" },
-    { "key": "tokenA", "value": "", "type": "string" },
-    { "key": "tokenB", "value": "", "type": "string" },
-    { "key": "clienteId", "value": "", "type": "string" },
-    { "key": "clienteIdB", "value": "", "type": "string" },
-    { "key": "servicoId", "value": "", "type": "string" },
-    { "key": "servicoIdB", "value": "", "type": "string" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "nomeA",
+      "value": "Juliana Silva",
+      "type": "string"
+    },
+    {
+      "key": "emailA",
+      "value": "juju.teste@salao.local",
+      "type": "string"
+    },
+    {
+      "key": "senhaA",
+      "value": "TesteSemana2!A",
+      "type": "string"
+    },
+    {
+      "key": "nomeB",
+      "value": "Carla Souza",
+      "type": "string"
+    },
+    {
+      "key": "emailB",
+      "value": "carla.teste@salao.local",
+      "type": "string"
+    },
+    {
+      "key": "senhaB",
+      "value": "TesteSemana2!B",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clienteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clienteIdB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "servicoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "servicoIdB",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clienteAgendaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clienteAtivaAId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "servicoAgendaId1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "servicoAgendaId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "servicoAgendaId3",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "atendimentoId1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "atendimentoId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "atendimentoId3",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "atendimentoId4",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "atendimentoIdB",
+      "value": "",
+      "type": "string"
+    }
   ],
   "item": [
     {
@@ -50,13 +156,20 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "me"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
             }
           }
         },
@@ -98,8 +211,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "me"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
             }
           }
         },
@@ -155,10 +273,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -166,8 +289,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
             }
           }
         },
@@ -195,10 +323,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -206,8 +339,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
             }
           }
         },
@@ -235,10 +373,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -246,8 +389,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
             }
           }
         },
@@ -276,10 +424,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -287,8 +440,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -327,10 +485,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -338,8 +501,13 @@
             },
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -385,8 +553,13 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "me"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
             }
           }
         }
@@ -429,18 +602,33 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Mariana Oliveira\",\n  \"telefone\": \"(11) 98888-7777\",\n  \"dataNascimento\": \"1994-08-22\",\n  \"observacoesGerais\": \"Alergia leve a amônia\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/clientes",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
             }
           }
         },
@@ -470,18 +658,33 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"\",\n  \"telefone\": \"   \",\n  \"dataNascimento\": \"2999-01-01\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/clientes",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
             }
           }
         },
@@ -511,14 +714,24 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
             }
           }
         },
@@ -548,15 +761,30 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes?busca=Mariana",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes"],
-              "query": [{ "key": "busca", "value": "Mariana" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": "Mariana"
+                }
+              ]
             }
           }
         },
@@ -586,15 +814,30 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes?busca=98888",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes"],
-              "query": [{ "key": "busca", "value": "98888" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": "98888"
+                }
+              ]
             }
           }
         },
@@ -624,14 +867,25 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes/{{clienteId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "{{clienteId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteId}}"
+              ]
             }
           }
         },
@@ -661,14 +915,25 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes/999999",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "999999"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "999999"
+              ]
             }
           }
         },
@@ -698,18 +963,34 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Mariana Oliveira Silva\",\n  \"telefone\": \"(11) 97777-6666\",\n  \"dataNascimento\": \"1994-08-22\",\n  \"observacoesGerais\": \"Retoque trimestral sem amônia\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/clientes/{{clienteId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "{{clienteId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteId}}"
+              ]
             }
           }
         },
@@ -734,14 +1015,25 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "DELETE",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes/{{clienteId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "{{clienteId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteId}}"
+              ]
             }
           }
         },
@@ -766,14 +1058,25 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes/{{clienteId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "{{clienteId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteId}}"
+              ]
             }
           }
         }
@@ -820,18 +1123,33 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"categoria\": \"Mechas\",\n  \"nomeVariacao\": \"Cabelo Todo\",\n  \"precoPadrao\": 420.00,\n  \"diasRecorrencia\": 180\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/servicos",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
             }
           }
         },
@@ -866,18 +1184,33 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"categoria\": \"Corte\",\n  \"nomeVariacao\": \"Feminino Camadas\",\n  \"precoPadrao\": 95.00,\n  \"diasRecorrencia\": null\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/servicos",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
             }
           }
         },
@@ -907,18 +1240,33 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"categoria\": \"\",\n  \"nomeVariacao\": \"\",\n  \"precoPadrao\": -10.00,\n  \"diasRecorrencia\": 0\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/servicos",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
             }
           }
         },
@@ -949,14 +1297,24 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
             }
           }
         },
@@ -986,15 +1344,30 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos?categoria=Mechas",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"],
-              "query": [{ "key": "categoria", "value": "Mechas" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "Mechas"
+                }
+              ]
             }
           }
         },
@@ -1024,15 +1397,30 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos?busca=Camadas",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"],
-              "query": [{ "key": "busca", "value": "Camadas" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ],
+              "query": [
+                {
+                  "key": "busca",
+                  "value": "Camadas"
+                }
+              ]
             }
           }
         },
@@ -1062,17 +1450,33 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos?categoria=Mechas&busca=Todo",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ],
               "query": [
-                { "key": "categoria", "value": "Mechas" },
-                { "key": "busca", "value": "Todo" }
+                {
+                  "key": "categoria",
+                  "value": "Mechas"
+                },
+                {
+                  "key": "busca",
+                  "value": "Todo"
+                }
               ]
             }
           }
@@ -1103,14 +1507,25 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos/{{servicoId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "{{servicoId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoId}}"
+              ]
             }
           }
         },
@@ -1135,14 +1550,25 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos/999999",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "999999"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "999999"
+              ]
             }
           }
         },
@@ -1172,18 +1598,34 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"categoria\": \"Mechas\",\n  \"nomeVariacao\": \"Cabelo Todo + Tratamento\",\n  \"precoPadrao\": 450.00,\n  \"diasRecorrencia\": 150\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/servicos/{{servicoId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "{{servicoId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoId}}"
+              ]
             }
           }
         },
@@ -1208,14 +1650,25 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "DELETE",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos/{{servicoId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "{{servicoId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoId}}"
+              ]
             }
           }
         },
@@ -1240,24 +1693,2625 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos/{{servicoId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "{{servicoId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoId}}"
+              ]
             }
           }
         }
       ]
     },
     {
-      "name": "04 - Isolamento de Domínio (Cabeleireira A vs Cabeleireira B)",
+      "name": "04 - Agenda e Preço Praticado (Atendimentos)",
       "item": [
         {
-          "name": "4.1 Cadastrar Cabeleireira B — POST /auth/register (201)",
+          "name": "4.1 Acesso sem token à agenda — GET /atendimentos (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status deve ser 401 sem token', function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(401);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "    pm.expect(body).to.not.have.property('stackTrace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.2 Preparar cliente ativa para agenda — POST /clientes (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação de cliente da agenda deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ID numérico retornado sem vazamento de usuario', function () {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(body).to.not.have.property('usuario');",
+                  "    pm.expect(body).to.not.have.property('usuarioId');",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('clienteAgendaId', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('clienteAgendaId', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Beatriz Almeida\",\n  \"telefone\": \"(11) 96666-5555\",\n  \"dataNascimento\": \"1992-05-10\",\n  \"observacoesGerais\": \"Cabelo fino com mechas\"\n}"
+            }
+          }
+        },
+        {
+          "name": "4.3 Preparar serviço 1 (Mechas R$ 400,00) — POST /servicos (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação do serviço 1 deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Serviço 1 criado com preço padrão 400', function () {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(Number(body.precoPadrao)).to.eql(400);",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('servicoAgendaId1', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('servicoAgendaId1', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/servicos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria\": \"Mechas\",\n  \"nomeVariacao\": \"Morena Iluminada\",\n  \"precoPadrao\": 400.00,\n  \"diasRecorrencia\": 120\n}"
+            }
+          }
+        },
+        {
+          "name": "4.4 Preparar serviço 2 (Hidratação R$ 120,00) — POST /servicos (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação do serviço 2 deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Serviço 2 criado com preço padrão 120', function () {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(Number(body.precoPadrao)).to.eql(120);",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('servicoAgendaId2', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('servicoAgendaId2', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/servicos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria\": \"Tratamento\",\n  \"nomeVariacao\": \"Hidratação Profunda\",\n  \"precoPadrao\": 120.00,\n  \"diasRecorrencia\": 30\n}"
+            }
+          }
+        },
+        {
+          "name": "4.5 Preparar serviço 3 (Corte R$ 90,00) — POST /servicos (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação do serviço 3 deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Serviço 3 criado com preço padrão 90', function () {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(Number(body.precoPadrao)).to.eql(90);",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('servicoAgendaId3', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('servicoAgendaId3', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/servicos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria\": \"Corte\",\n  \"nomeVariacao\": \"Escova e Finalização\",\n  \"precoPadrao\": 90.00,\n  \"diasRecorrencia\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "4.6 Agendar atendimento multi-itens (ignora valorTotal/status) — POST /atendimentos (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação de atendimento multi-itens deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "const clienteAgendaId = Number((pm.variables && pm.variables.get('clienteAgendaId')) || (pm.environment && pm.environment.get('clienteAgendaId')) || (pm.collectionVariables && pm.collectionVariables.get('clienteAgendaId')) || '');",
+                  "pm.test('Status forçado AGENDADO, valorTotal calculado e itens fotografados', function () {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(body.status).to.eql('AGENDADO');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(500.5);",
+                  "    pm.expect(body.itens).to.be.an('array').with.lengthOf(3);",
+                  "    pm.expect(Number(body.itens[0].precoPraticado)).to.eql(400);",
+                  "    pm.expect(Number(body.itens[1].precoPraticado)).to.eql(100.5);",
+                  "    pm.expect(Number(body.itens[2].precoPraticado)).to.eql(0);",
+                  "    pm.expect(body.cliente.id).to.eql(clienteAgendaId);",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql(null);",
+                  "    pm.expect(body).to.not.have.property('usuario');",
+                  "    pm.expect(body).to.not.have.property('usuarioId');",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('atendimentoId1', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('atendimentoId1', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteAgendaId}},\n  \"dataHora\": \"2026-12-28T09:00:00\",\n  \"status\": \"CONCLUIDO\",\n  \"valorTotal\": 1.00,\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId1}} },\n    { \"servicoId\": {{servicoAgendaId2}}, \"precoPraticado\": 100.50 },\n    { \"servicoId\": {{servicoAgendaId3}}, \"precoPraticado\": 0.00 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "4.7 Agendar 2º atendimento no mesmo dia com serviço repetido — POST /atendimentos (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação do 2º atendimento deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Serviço repetido preservado e total calculado em 165', function () {",
+                  "    pm.expect(body.status).to.eql('AGENDADO');",
+                  "    pm.expect(body.itens).to.be.an('array').with.lengthOf(2);",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(165);",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('atendimentoId2', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('atendimentoId2', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteAgendaId}},\n  \"dataHora\": \"2026-12-28T14:30:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId3}} },\n    { \"servicoId\": {{servicoAgendaId3}}, \"precoPraticado\": 75.00 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "4.8 Agendar 3º atendimento em outra data — POST /atendimentos (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação do 3º atendimento deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Status AGENDADO e valorTotal 380', function () {",
+                  "    pm.expect(body.status).to.eql('AGENDADO');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(380);",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('atendimentoId3', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('atendimentoId3', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteAgendaId}},\n  \"dataHora\": \"2026-12-30T11:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId1}}, \"precoPraticado\": 380.00 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "4.9 Reajustar preço padrão no catálogo — PUT /servicos/{{servicoAgendaId1}} (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Reajuste no catálogo deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Preço padrão atualizado para 550', function () {",
+                  "    pm.expect(Number(body.precoPadrao)).to.eql(550);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/servicos/{{servicoAgendaId1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoAgendaId1}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria\": \"Mechas\",\n  \"nomeVariacao\": \"Morena Iluminada\",\n  \"precoPadrao\": 550.00,\n  \"diasRecorrencia\": 120\n}"
+            }
+          }
+        },
+        {
+          "name": "4.10 Confirmar imutabilidade do preço praticado pós-reajuste — GET /atendimentos/{{atendimentoId1}} (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Detalhar atendimento deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "const atendimentoId1 = Number((pm.variables && pm.variables.get('atendimentoId1')) || (pm.environment && pm.environment.get('atendimentoId1')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId1')) || '');",
+                  "pm.test('Preço praticado e total permanecem inalterados pós-reajuste', function () {",
+                  "    pm.expect(body.id).to.eql(atendimentoId1);",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(500.5);",
+                  "    pm.expect(Number(body.itens[0].precoPraticado)).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId1}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.11 Inativar serviço 2 logicamente — DELETE /servicos/{{servicoAgendaId2}} (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Inativação lógica do serviço 2 deve retornar 204', function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/servicos/{{servicoAgendaId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoAgendaId2}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.12 Rejeitar agendamento com serviço inativo (atomicidade) — POST /atendimentos (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Agendamento com serviço inativo deve retornar 404', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteAgendaId}},\n  \"dataHora\": \"2026-12-31T10:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId1}} },\n    { \"servicoId\": {{servicoAgendaId2}} }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "4.13 Rejeitar agendamento com precoPraticado negativo — POST /atendimentos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Preço negativo deve retornar 400', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse com fieldErrors e sem trace', function () {",
+                  "    pm.expect(body.fieldErrors).to.be.an('array').and.not.empty;",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteAgendaId}},\n  \"dataHora\": \"2026-12-31T10:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId1}}, \"precoPraticado\": -10.00 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "4.14 Rejeitar agendamento com mais de 2 casas decimais — POST /atendimentos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Excesso de casas decimais deve retornar 400', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse com fieldErrors e sem trace', function () {",
+                  "    pm.expect(body.fieldErrors).to.be.an('array').and.not.empty;",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteAgendaId}},\n  \"dataHora\": \"2026-12-31T10:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId1}}, \"precoPraticado\": 150.555 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "4.15 Rejeitar agendamento com cliente inexistente — POST /atendimentos (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Cliente inexistente deve retornar 404', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": 999999,\n  \"dataHora\": \"2026-12-31T10:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId1}} }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "4.16 Listar todos os atendimentos em ordem cronológica — GET /atendimentos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Listagem da agenda deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "const id1 = Number((pm.variables && pm.variables.get('atendimentoId1')) || (pm.environment && pm.environment.get('atendimentoId1')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId1')) || '');",
+                  "const id2 = Number((pm.variables && pm.variables.get('atendimentoId2')) || (pm.environment && pm.environment.get('atendimentoId2')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId2')) || '');",
+                  "const id3 = Number((pm.variables && pm.variables.get('atendimentoId3')) || (pm.environment && pm.environment.get('atendimentoId3')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId3')) || '');",
+                  "const idx1 = list.findIndex(a => a.id === id1);",
+                  "const idx2 = list.findIndex(a => a.id === id2);",
+                  "const idx3 = list.findIndex(a => a.id === id3);",
+                  "pm.test('Ordem cronológica crescente e histórico preservado após inativar serviço', function () {",
+                  "    pm.expect(idx1).to.be.at.least(0);",
+                  "    pm.expect(idx2).to.be.greaterThan(idx1);",
+                  "    pm.expect(idx3).to.be.greaterThan(idx2);",
+                  "    pm.expect(Number(list[idx1].valorTotal)).to.eql(500.5);",
+                  "    pm.expect(list[idx1].itens).to.be.an('array').with.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.17 Filtrar agenda por data específica — GET /atendimentos?data=2026-12-28 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Filtro por data deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "const id1 = Number((pm.variables && pm.variables.get('atendimentoId1')) || (pm.environment && pm.environment.get('atendimentoId1')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId1')) || '');",
+                  "const id2 = Number((pm.variables && pm.variables.get('atendimentoId2')) || (pm.environment && pm.environment.get('atendimentoId2')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId2')) || '');",
+                  "const id3 = Number((pm.variables && pm.variables.get('atendimentoId3')) || (pm.environment && pm.environment.get('atendimentoId3')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId3')) || '');",
+                  "pm.test('Contém id1 e id2 e exclui id3', function () {",
+                  "    pm.expect(list.some(a => a.id === id1)).to.be.true;",
+                  "    pm.expect(list.some(a => a.id === id2)).to.be.true;",
+                  "    pm.expect(list.some(a => a.id === id3)).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos?data=2026-12-28",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ],
+              "query": [
+                {
+                  "key": "data",
+                  "value": "2026-12-28"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.18 Filtrar agenda por período inclusivo — GET /atendimentos?inicio=2026-12-28&fim=2026-12-30 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Filtro por período deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "const id1 = Number((pm.variables && pm.variables.get('atendimentoId1')) || (pm.environment && pm.environment.get('atendimentoId1')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId1')) || '');",
+                  "const id2 = Number((pm.variables && pm.variables.get('atendimentoId2')) || (pm.environment && pm.environment.get('atendimentoId2')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId2')) || '');",
+                  "const id3 = Number((pm.variables && pm.variables.get('atendimentoId3')) || (pm.environment && pm.environment.get('atendimentoId3')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId3')) || '');",
+                  "const idx1 = list.findIndex(a => a.id === id1);",
+                  "const idx2 = list.findIndex(a => a.id === id2);",
+                  "const idx3 = list.findIndex(a => a.id === id3);",
+                  "pm.test('Contém id1, id2 e id3 em ordem crescente', function () {",
+                  "    pm.expect(idx1).to.be.at.least(0);",
+                  "    pm.expect(idx2).to.be.greaterThan(idx1);",
+                  "    pm.expect(idx3).to.be.greaterThan(idx2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos?inicio=2026-12-28&fim=2026-12-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-28"
+                },
+                {
+                  "key": "fim",
+                  "value": "2026-12-30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.19 Filtro inválido (data + inicio/fim) — GET /atendimentos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Combinação conflitante de filtros deve retornar 400', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos?data=2026-12-28&inicio=2026-12-28&fim=2026-12-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ],
+              "query": [
+                {
+                  "key": "data",
+                  "value": "2026-12-28"
+                },
+                {
+                  "key": "inicio",
+                  "value": "2026-12-28"
+                },
+                {
+                  "key": "fim",
+                  "value": "2026-12-30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.20 Filtro inválido (inicio posterior a fim) — GET /atendimentos (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Período invertido deve retornar 400', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos?inicio=2026-12-30&fim=2026-12-28",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-30"
+                },
+                {
+                  "key": "fim",
+                  "value": "2026-12-28"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4.21 Detalhar atendimento inexistente — GET /atendimentos/999999 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Atendimento inexistente deve retornar 404', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Ciclo de Vida do Atendimento (Status)",
+      "item": [
+        {
+          "name": "5.1 Concluir atendimento agendado sem corpo — PATCH /atendimentos/{{atendimentoId1}}/concluir (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Conclusão de atendimento agendado deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Status CONCLUIDO preservando itens, valorTotal e anotações nulas', function () {",
+                  "    pm.expect(body.status).to.eql('CONCLUIDO');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(500.5);",
+                  "    pm.expect(body.itens).to.be.an('array').with.lengthOf(3);",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId1}}/concluir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId1}}",
+                "concluir"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.2 Bloquear conclusão duplicada (CONCLUIDO -> CONCLUIDO) — PATCH /atendimentos/{{atendimentoId1}}/concluir (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Conclusão duplicada deve retornar 409', function () {",
+                  "    pm.expect(pm.response.code).to.eql(409);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId1}}/concluir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId1}}",
+                "concluir"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.3 Bloquear cancelamento após conclusão (CONCLUIDO -> CANCELADO) — PATCH /atendimentos/{{atendimentoId1}}/cancelar (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Cancelamento após conclusão deve retornar 409', function () {",
+                  "    pm.expect(pm.response.code).to.eql(409);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId1}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId1}}",
+                "cancelar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.4 Cancelar atendimento agendado — PATCH /atendimentos/{{atendimentoId2}}/cancelar (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Cancelamento de atendimento agendado deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Status CANCELADO preservando itens e valorTotal', function () {",
+                  "    pm.expect(body.status).to.eql('CANCELADO');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(165);",
+                  "    pm.expect(body.itens).to.be.an('array').with.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId2}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId2}}",
+                "cancelar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.5 Bloquear cancelamento duplicado (CANCELADO -> CANCELADO) — PATCH /atendimentos/{{atendimentoId2}}/cancelar (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Cancelamento duplicado deve retornar 409', function () {",
+                  "    pm.expect(pm.response.code).to.eql(409);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId2}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId2}}",
+                "cancelar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.6 Bloquear conclusão após cancelamento (CANCELADO -> CONCLUIDO) — PATCH /atendimentos/{{atendimentoId2}}/concluir (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Conclusão após cancelamento deve retornar 409', function () {",
+                  "    pm.expect(pm.response.code).to.eql(409);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId2}}/concluir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId2}}",
+                "concluir"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.7 Concluir atendimento inexistente — PATCH /atendimentos/999999/concluir (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Concluir atendimento inexistente deve retornar 404', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/999999/concluir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "999999",
+                "concluir"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5.8 Cancelar atendimento inexistente — PATCH /atendimentos/999999/cancelar (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Cancelar atendimento inexistente deve retornar 404', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/999999/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "999999",
+                "cancelar"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Ficha Técnica e Histórico da Cliente",
+      "item": [
+        {
+          "name": "6.1 Registrar anotações técnicas em atendimento AGENDADO — PATCH /atendimentos/{{atendimentoId3}}/anotacoes-tecnicas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Registro de anotações técnicas deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Texto com trim aplicado preservando status AGENDADO e valorTotal', function () {",
+                  "    pm.expect(body.status).to.eql('AGENDADO');",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql('Fórmula raiz: 7.1 (30g) + OX 20vol (1:1.5).\\nPausa: 35 min.');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(380);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId3}}/anotacoes-tecnicas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId3}}",
+                "anotacoes-tecnicas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anotacoesTecnicas\": \"  Fórmula raiz: 7.1 (30g) + OX 20vol (1:1.5).\\nPausa: 35 min.  \"\n}"
+            }
+          }
+        },
+        {
+          "name": "6.2 Concluir com corpo vazio {} preservando anotações pré-existentes — PATCH /atendimentos/{{atendimentoId3}}/concluir (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Conclusão com corpo vazio deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Status CONCLUIDO e anotações pré-existentes preservadas', function () {",
+                  "    pm.expect(body.status).to.eql('CONCLUIDO');",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql('Fórmula raiz: 7.1 (30g) + OX 20vol (1:1.5).\\nPausa: 35 min.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId3}}/concluir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId3}}",
+                "concluir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "6.3 Agendar 4º atendimento com novo preço do catálogo — POST /atendimentos (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação do 4º atendimento deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Novo atendimento usa novo preço padrão de 550 do catálogo', function () {",
+                  "    pm.expect(body.status).to.eql('AGENDADO');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(550);",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('atendimentoId4', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('atendimentoId4', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteAgendaId}},\n  \"dataHora\": \"2026-12-31T16:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId1}} }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "6.4 Concluir registrando anotações técnicas no mesmo passo — PATCH /atendimentos/{{atendimentoId4}}/concluir (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Conclusão com anotações deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Status CONCLUIDO, anotações com trim e valorTotal 550', function () {",
+                  "    pm.expect(body.status).to.eql('CONCLUIDO');",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql('Tonalizante 9.13 + máscara reconstrutora (20 min).');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(550);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId4}}/concluir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId4}}",
+                "concluir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anotacoesTecnicas\": \"  Tonalizante 9.13 + máscara reconstrutora (20 min).  \"\n}"
+            }
+          }
+        },
+        {
+          "name": "6.5 Editar anotações técnicas pós-conclusão — PATCH /atendimentos/{{atendimentoId1}}/anotacoes-tecnicas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Edição pós-conclusão deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Anotações atualizadas preservando status CONCLUIDO e valorTotal 500.5', function () {",
+                  "    pm.expect(body.status).to.eql('CONCLUIDO');",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql('Mechas papelote OX 30vol; matização pérola 10 min.');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(500.5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId1}}/anotacoes-tecnicas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId1}}",
+                "anotacoes-tecnicas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anotacoesTecnicas\": \"Mechas papelote OX 30vol; matização pérola 10 min.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6.6 Registrar anotações em atendimento CANCELADO — PATCH /atendimentos/{{atendimentoId2}}/anotacoes-tecnicas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Registro em atendimento cancelado deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Status CANCELADO preservado e anotações gravadas', function () {",
+                  "    pm.expect(body.status).to.eql('CANCELADO');",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql('Cliente pediu reagendamento por alergia temporária.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId2}}/anotacoes-tecnicas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId2}}",
+                "anotacoes-tecnicas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anotacoesTecnicas\": \"Cliente pediu reagendamento por alergia temporária.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6.7 Limpar anotações técnicas com espaços em branco — PATCH /atendimentos/{{atendimentoId2}}/anotacoes-tecnicas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Limpeza de anotações deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Status CANCELADO preservado e anotações normalizadas para null', function () {",
+                  "    pm.expect(body.status).to.eql('CANCELADO');",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId2}}/anotacoes-tecnicas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId2}}",
+                "anotacoes-tecnicas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anotacoesTecnicas\": \"   \"\n}"
+            }
+          }
+        },
+        {
+          "name": "6.8 Rejeitar anotações técnicas com Content-Type inválido — PATCH /atendimentos/{{atendimentoId1}}/anotacoes-tecnicas (415)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Content-Type inválido deve retornar 415', function () {",
+                  "    pm.expect(pm.response.code).to.eql(415);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem stack trace', function () {",
+                  "    pm.expect(body.status).to.eql(415);",
+                  "    pm.expect(body).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoId1}}/anotacoes-tecnicas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoId1}}",
+                "anotacoes-tecnicas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "texto puro"
+            }
+          }
+        },
+        {
+          "name": "6.9 Atualizar anotações de atendimento inexistente — PATCH /atendimentos/999999/anotacoes-tecnicas (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Atendimento inexistente deve retornar 404', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/999999/anotacoes-tecnicas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "999999",
+                "anotacoes-tecnicas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anotacoesTecnicas\": \"Teste 404\"\n}"
+            }
+          }
+        },
+        {
+          "name": "6.10 Consultar histórico completo da cliente (ordem decrescente) — GET /clientes/{{clienteAgendaId}}/historico (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Histórico da cliente deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "const id1 = Number((pm.variables && pm.variables.get('atendimentoId1')) || (pm.environment && pm.environment.get('atendimentoId1')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId1')) || '');",
+                  "const id2 = Number((pm.variables && pm.variables.get('atendimentoId2')) || (pm.environment && pm.environment.get('atendimentoId2')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId2')) || '');",
+                  "const id3 = Number((pm.variables && pm.variables.get('atendimentoId3')) || (pm.environment && pm.environment.get('atendimentoId3')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId3')) || '');",
+                  "const id4 = Number((pm.variables && pm.variables.get('atendimentoId4')) || (pm.environment && pm.environment.get('atendimentoId4')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId4')) || '');",
+                  "pm.test('4 registros em ordem decrescente sem vazar cliente ou usuario', function () {",
+                  "    pm.expect(list).to.be.an('array').with.lengthOf(4);",
+                  "    pm.expect(list.map(a => a.id)).to.eql([id4, id3, id2, id1]);",
+                  "    list.forEach(function (item) {",
+                  "        pm.expect(item).to.not.have.property('cliente');",
+                  "        pm.expect(item).to.not.have.property('usuario');",
+                  "        pm.expect(item).to.not.have.property('usuarioId');",
+                  "        pm.expect(item.itens).to.be.an('array');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteAgendaId}}/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteAgendaId}}",
+                "historico"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.11 Filtrar histórico por status=CONCLUIDO — GET /clientes/{{clienteAgendaId}}/historico?status=CONCLUIDO (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Filtro por status deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('Retorna exatamente 3 atendimentos CONCLUIDO', function () {",
+                  "    pm.expect(list).to.be.an('array').with.lengthOf(3);",
+                  "    pm.expect(list.every(a => a.status === 'CONCLUIDO')).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteAgendaId}}/historico?status=CONCLUIDO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteAgendaId}}",
+                "historico"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "CONCLUIDO"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.12 Filtrar histórico apenas com anotações — GET /clientes/{{clienteAgendaId}}/historico?apenasComAnotacoes=true (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Filtro apenasComAnotacoes deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "const id2 = Number((pm.variables && pm.variables.get('atendimentoId2')) || (pm.environment && pm.environment.get('atendimentoId2')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId2')) || '');",
+                  "pm.test('Retorna 3 registros com anotações e exclui id2 limpo', function () {",
+                  "    pm.expect(list).to.be.an('array').with.lengthOf(3);",
+                  "    pm.expect(list.every(a => typeof a.anotacoesTecnicas === 'string' && a.anotacoesTecnicas.trim().length > 0)).to.be.true;",
+                  "    pm.expect(list.some(a => a.id === id2)).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteAgendaId}}/historico?apenasComAnotacoes=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteAgendaId}}",
+                "historico"
+              ],
+              "query": [
+                {
+                  "key": "apenasComAnotacoes",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.13 Filtrar histórico combinado (status + apenasComAnotacoes) — GET /clientes/{{clienteAgendaId}}/historico (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Filtro combinado deve retornar 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('Retorna 3 registros CONCLUIDO com anotações', function () {",
+                  "    pm.expect(list).to.be.an('array').with.lengthOf(3);",
+                  "    pm.expect(list.every(a => a.status === 'CONCLUIDO' && typeof a.anotacoesTecnicas === 'string' && a.anotacoesTecnicas.trim().length > 0)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteAgendaId}}/historico?status=CONCLUIDO&apenasComAnotacoes=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteAgendaId}}",
+                "historico"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "CONCLUIDO"
+                },
+                {
+                  "key": "apenasComAnotacoes",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.14 Rejeitar filtro status inválido no histórico — GET /clientes/{{clienteAgendaId}}/historico?status=INVALIDO (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status inválido no filtro deve retornar 400', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteAgendaId}}/historico?status=INVALIDO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteAgendaId}}",
+                "historico"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "INVALIDO"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.15 Consultar histórico de cliente inexistente — GET /clientes/999999/historico (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Cliente inexistente deve retornar 404', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/999999/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "999999",
+                "historico"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.16 Inativar cliente da agenda logicamente — DELETE /clientes/{{clienteAgendaId}} (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Inativação lógica da cliente da agenda deve retornar 204', function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteAgendaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteAgendaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.17 Confirmar histórico preservado após inativação da cliente — GET /clientes/{{clienteAgendaId}}/historico (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Histórico de cliente inativada permanece consultável (200)', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "const id1 = Number((pm.variables && pm.variables.get('atendimentoId1')) || (pm.environment && pm.environment.get('atendimentoId1')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId1')) || '');",
+                  "const id2 = Number((pm.variables && pm.variables.get('atendimentoId2')) || (pm.environment && pm.environment.get('atendimentoId2')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId2')) || '');",
+                  "const id3 = Number((pm.variables && pm.variables.get('atendimentoId3')) || (pm.environment && pm.environment.get('atendimentoId3')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId3')) || '');",
+                  "const id4 = Number((pm.variables && pm.variables.get('atendimentoId4')) || (pm.environment && pm.environment.get('atendimentoId4')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoId4')) || '');",
+                  "pm.test('Os 4 atendimentos seguem em ordem decrescente', function () {",
+                  "    pm.expect(list).to.be.an('array').with.lengthOf(4);",
+                  "    pm.expect(list.map(a => a.id)).to.eql([id4, id3, id2, id1]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteAgendaId}}/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteAgendaId}}",
+                "historico"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6.18 Confirmar ocultação do detalhe cadastral pós-inativação — GET /clientes/{{clienteAgendaId}} (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Cliente inativada deve retornar 404 no detalhe cadastral', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteAgendaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteAgendaId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Isolamento de Domínio (Cabeleireira A vs Cabeleireira B)",
+      "item": [
+        {
+          "name": "7.1 Cadastrar Cabeleireira B — POST /auth/register (201)",
           "event": [
             {
               "listen": "prerequest",
@@ -1301,22 +4355,34 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"{{nomeB}}\",\n  \"email\": \"{{emailB}}\",\n  \"senha\": \"{{senhaB}}\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
             }
           }
         },
         {
-          "name": "4.2 Login Cabeleireira B — POST /auth/login (200)",
+          "name": "7.2 Login Cabeleireira B — POST /auth/login (200)",
           "event": [
             {
               "listen": "test",
@@ -1341,22 +4407,34 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"senha\": \"{{senhaB}}\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
             }
           }
         },
         {
-          "name": "4.3 B cria cliente exclusiva — POST /clientes (201)",
+          "name": "7.3 B cria cliente exclusiva — POST /clientes (201)",
           "event": [
             {
               "listen": "test",
@@ -1383,23 +4461,38 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenB}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Fernanda Lima (Cliente B)\",\n  \"telefone\": \"(21) 95555-4444\",\n  \"dataNascimento\": \"1990-03-15\",\n  \"observacoesGerais\": \"Cliente exclusiva da Cabeleireira B\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/clientes",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes"]
             }
           }
         },
         {
-          "name": "4.4 B cria serviço exclusivo — POST /servicos (201)",
+          "name": "7.4 B cria serviço exclusivo — POST /servicos (201)",
           "event": [
             {
               "listen": "test",
@@ -1426,23 +4519,158 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenB}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/servicos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"categoria\": \"Coloração\",\n  \"nomeVariacao\": \"Exclusivo B\",\n  \"precoPadrao\": 180.00,\n  \"diasRecorrencia\": 45\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/servicos",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"]
             }
           }
         },
         {
-          "name": "4.5 A lista clientes e não vê cliente de B — GET /clientes (200)",
+          "name": "7.5 B cria atendimento exclusivo — POST /atendimentos (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação de atendimento de B deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Atendimento exclusivo de B criado com valorTotal 180', function () {",
+                  "    pm.expect(body.status).to.eql('AGENDADO');",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(180);",
+                  "});",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('atendimentoIdB', body.id);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('atendimentoIdB', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteIdB}},\n  \"dataHora\": \"2026-12-29T10:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoIdB}} }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "7.6 A prepara cliente ativa para teste de isolamento cruzado — POST /clientes (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Criação de cliente ativa de A deve retornar 201', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const clienteAtivaAId = pm.response.json().id;",
+                  "if (pm.collectionVariables && typeof pm.collectionVariables.set === 'function') {",
+                  "    pm.collectionVariables.set('clienteAtivaAId', clienteAtivaAId);",
+                  "}",
+                  "if (pm.environment && typeof pm.environment.set === 'function') {",
+                  "    pm.environment.set('clienteAtivaAId', clienteAtivaAId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Camila Rocha (Ativa A)\",\n  \"telefone\": \"(11) 94444-3333\"\n}"
+            }
+          }
+        },
+        {
+          "name": "7.7 A lista clientes e não vê cliente de B — GET /clientes (200)",
           "event": [
             {
               "listen": "test",
@@ -1466,19 +4694,29 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
             }
           }
         },
         {
-          "name": "4.6a A tenta detalhar clienteIdB — GET /clientes/{{clienteIdB}} (404)",
+          "name": "7.8a A tenta detalhar clienteIdB — GET /clientes/{{clienteIdB}} (404)",
           "event": [
             {
               "listen": "test",
@@ -1498,19 +4736,30 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes/{{clienteIdB}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "{{clienteIdB}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteIdB}}"
+              ]
             }
           }
         },
         {
-          "name": "4.6b A tenta editar clienteIdB — PUT /clientes/{{clienteIdB}} (404)",
+          "name": "7.8b A tenta editar clienteIdB — PUT /clientes/{{clienteIdB}} (404)",
           "event": [
             {
               "listen": "test",
@@ -1530,23 +4779,39 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteIdB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteIdB}}"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nome\": \"Tentativa Cruzada\",\n  \"telefone\": \"11900000000\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/clientes/{{clienteIdB}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "{{clienteIdB}}"]
             }
           }
         },
         {
-          "name": "4.6c A tenta inativar clienteIdB — DELETE /clientes/{{clienteIdB}} (404)",
+          "name": "7.8c A tenta inativar clienteIdB — DELETE /clientes/{{clienteIdB}} (404)",
           "event": [
             {
               "listen": "test",
@@ -1566,19 +4831,30 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "DELETE",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes/{{clienteIdB}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "{{clienteIdB}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteIdB}}"
+              ]
             }
           }
         },
         {
-          "name": "4.7 A lista serviços e não vê servicoIdB — GET /servicos (200)",
+          "name": "7.9 A lista serviços e não vê servicoIdB — GET /servicos (200)",
           "event": [
             {
               "listen": "test",
@@ -1602,19 +4878,29 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos"
+              ]
             }
           }
         },
         {
-          "name": "4.8a A tenta detalhar servicoIdB — GET /servicos/{{servicoIdB}} (404)",
+          "name": "7.10a A tenta detalhar servicoIdB — GET /servicos/{{servicoIdB}} (404)",
           "event": [
             {
               "listen": "test",
@@ -1634,19 +4920,30 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos/{{servicoIdB}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "{{servicoIdB}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoIdB}}"
+              ]
             }
           }
         },
         {
-          "name": "4.8b A tenta editar servicoIdB — PUT /servicos/{{servicoIdB}} (404)",
+          "name": "7.10b A tenta editar servicoIdB — PUT /servicos/{{servicoIdB}} (404)",
           "event": [
             {
               "listen": "test",
@@ -1666,23 +4963,39 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/servicos/{{servicoIdB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoIdB}}"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"categoria\": \"Corte\",\n  \"nomeVariacao\": \"Tentativa Cruzada\",\n  \"precoPadrao\": 10.00\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/servicos/{{servicoIdB}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "{{servicoIdB}}"]
             }
           }
         },
         {
-          "name": "4.8c A tenta inativar servicoIdB — DELETE /servicos/{{servicoIdB}} (404)",
+          "name": "7.10c A tenta inativar servicoIdB — DELETE /servicos/{{servicoIdB}} (404)",
           "event": [
             {
               "listen": "test",
@@ -1702,19 +5015,411 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenA}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "DELETE",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos/{{servicoIdB}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "{{servicoIdB}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoIdB}}"
+              ]
             }
           }
         },
         {
-          "name": "4.9a B confirma clienteIdB intacta — GET /clientes/{{clienteIdB}} (200)",
+          "name": "7.11 A lista atendimentos e não vê atendimentoIdB — GET /atendimentos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status deve ser 200', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const idB = Number((pm.variables && pm.variables.get('atendimentoIdB')) || (pm.environment && pm.environment.get('atendimentoIdB')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoIdB')) || '');",
+                  "pm.test('A não pode enxergar atendimento de B na listagem', function () {",
+                  "    pm.expect(pm.response.json().some(a => a.id === idB)).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.12a A tenta detalhar atendimentoIdB — GET /atendimentos/{{atendimentoIdB}} (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Acesso cruzado a atendimento deve retornar 404 anti-enumeração', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoIdB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoIdB}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.12b A tenta agendar usando clienteIdB — POST /atendimentos (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Agendamento com cliente de B deve retornar 404 anti-enumeração', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteIdB}},\n  \"dataHora\": \"2026-12-29T11:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoAgendaId1}} }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "7.12c A tenta agendar usando servicoIdB — POST /atendimentos (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Agendamento com serviço de B deve retornar 404 anti-enumeração', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "const text = pm.response.text();",
+                  "pm.test('Resposta não vaza nome ou preço do serviço de B', function () {",
+                  "    pm.expect(text).to.not.include('Exclusivo B');",
+                  "    pm.expect(text).to.not.include('180');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteAtivaAId}},\n  \"dataHora\": \"2026-12-29T12:00:00\",\n  \"servicos\": [\n    { \"servicoId\": {{servicoIdB}} }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "7.12d A tenta concluir atendimentoIdB — PATCH /atendimentos/{{atendimentoIdB}}/concluir (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Conclusão cruzada deve retornar 404 anti-enumeração', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoIdB}}/concluir",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoIdB}}",
+                "concluir"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.12e A tenta cancelar atendimentoIdB — PATCH /atendimentos/{{atendimentoIdB}}/cancelar (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Cancelamento cruzado deve retornar 404 anti-enumeração', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoIdB}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoIdB}}",
+                "cancelar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.12f A tenta editar anotações de atendimentoIdB — PATCH /atendimentos/{{atendimentoIdB}}/anotacoes-tecnicas (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Edição cruzada de anotações deve retornar 404 anti-enumeração', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoIdB}}/anotacoes-tecnicas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoIdB}}",
+                "anotacoes-tecnicas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anotacoesTecnicas\": \"Tentativa cruzada\"\n}"
+            }
+          }
+        },
+        {
+          "name": "7.12g A tenta consultar histórico de clienteIdB — GET /clientes/{{clienteIdB}}/historico (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Consulta cruzada de histórico deve retornar 404 anti-enumeração', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteIdB}}/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteIdB}}",
+                "historico"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.13a B confirma clienteIdB intacta — GET /clientes/{{clienteIdB}} (200)",
           "event": [
             {
               "listen": "test",
@@ -1737,19 +5442,30 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenB}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/clientes/{{clienteIdB}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["clientes", "{{clienteIdB}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteIdB}}"
+              ]
             }
           }
         },
         {
-          "name": "4.9b B confirma servicoIdB intacto — GET /servicos/{{servicoIdB}} (200)",
+          "name": "7.13b B confirma servicoIdB intacto — GET /servicos/{{servicoIdB}} (200)",
           "event": [
             {
               "listen": "test",
@@ -1772,14 +5488,124 @@
           "request": {
             "auth": {
               "type": "bearer",
-              "bearer": [{ "key": "token", "value": "{{tokenB}}", "type": "string" }]
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/servicos/{{servicoIdB}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["servicos", "{{servicoIdB}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "servicos",
+                "{{servicoIdB}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.13c B confirma atendimentoIdB intacto — GET /atendimentos/{{atendimentoIdB}} (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Atendimento de B permanece intacto (200)', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Status, anotações e valorTotal de B preservados', function () {",
+                  "    pm.expect(body.status).to.eql('AGENDADO');",
+                  "    pm.expect(body.anotacoesTecnicas).to.eql(null);",
+                  "    pm.expect(Number(body.valorTotal)).to.eql(180);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/atendimentos/{{atendimentoIdB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "atendimentos",
+                "{{atendimentoIdB}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7.13d B confirma histórico de clienteIdB intacto — GET /clientes/{{clienteIdB}}/historico (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Histórico de B permanece intacto (200)', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "const idB = Number((pm.variables && pm.variables.get('atendimentoIdB')) || (pm.environment && pm.environment.get('atendimentoIdB')) || (pm.collectionVariables && pm.collectionVariables.get('atendimentoIdB')) || '');",
+                  "pm.test('Histórico de B contém exatamente o atendimentoIdB', function () {",
+                  "    pm.expect(list).to.be.an('array').with.lengthOf(1);",
+                  "    pm.expect(list[0].id).to.eql(idB);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{clienteIdB}}/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{clienteIdB}}",
+                "historico"
+              ]
             }
           }
         }
