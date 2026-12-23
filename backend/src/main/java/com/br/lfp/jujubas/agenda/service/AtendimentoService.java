@@ -2,6 +2,7 @@ package com.br.lfp.jujubas.agenda.service;
 
 import com.br.lfp.jujubas.agenda.dto.AtendimentoRequest;
 import com.br.lfp.jujubas.agenda.dto.AtendimentoResponse;
+import com.br.lfp.jujubas.agenda.dto.ConcluirAtendimentoRequest;
 import com.br.lfp.jujubas.agenda.entity.Atendimento;
 import com.br.lfp.jujubas.agenda.entity.ItemAtendimento;
 import com.br.lfp.jujubas.agenda.entity.StatusAtendimento;
@@ -113,6 +114,29 @@ public class AtendimentoService {
                 atendimentoRepository.findWithDetalhesByIdAndUsuarioId(id, usuarioId),
                 RESOURCE_NAME);
         return AtendimentoResponse.from(atendimento);
+    }
+
+    @Transactional
+    public AtendimentoResponse concluir(Long id, ConcluirAtendimentoRequest request) {
+        Long usuarioId = authenticatedUserProvider.getCurrentUserId();
+        Atendimento atendimento = domainOwnershipGuard.requireOwned(
+                atendimentoRepository.findWithDetalhesByIdAndUsuarioId(id, usuarioId),
+                RESOURCE_NAME);
+        String anotacoes = request != null ? request.anotacoesTecnicas() : null;
+        atendimento.concluir(anotacoes);
+        Atendimento salvo = atendimentoRepository.save(atendimento);
+        return AtendimentoResponse.from(salvo);
+    }
+
+    @Transactional
+    public AtendimentoResponse cancelar(Long id) {
+        Long usuarioId = authenticatedUserProvider.getCurrentUserId();
+        Atendimento atendimento = domainOwnershipGuard.requireOwned(
+                atendimentoRepository.findWithDetalhesByIdAndUsuarioId(id, usuarioId),
+                RESOURCE_NAME);
+        atendimento.cancelar();
+        Atendimento salvo = atendimentoRepository.save(atendimento);
+        return AtendimentoResponse.from(salvo);
     }
 
     private static void validarFiltrosPeriodo(LocalDate data, LocalDate inicio, LocalDate fim) {

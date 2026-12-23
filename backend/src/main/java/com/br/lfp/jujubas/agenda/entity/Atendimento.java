@@ -1,5 +1,6 @@
 package com.br.lfp.jujubas.agenda.entity;
 
+import com.br.lfp.jujubas.agenda.exception.InvalidAtendimentoStatusTransitionException;
 import com.br.lfp.jujubas.auth.entity.Usuario;
 import com.br.lfp.jujubas.cliente.entity.Cliente;
 
@@ -126,6 +127,36 @@ public class Atendimento {
         BigDecimal normalizado = soma.setScale(2, RoundingMode.UNNECESSARY);
         this.valorTotal = normalizado;
         return normalizado;
+    }
+
+    /**
+     * Transita o atendimento de {@code AGENDADO} para {@code CONCLUIDO}, registrando
+     * opcionalmente as anotações técnicas normalizadas (texto em branco/nulo vira {@code null}).
+     * Preserva integralmente data/hora, cliente, itens, preços praticados e valor total.
+     */
+    public void concluir(String anotacoesTecnicas) {
+        validarTransicaoPara(StatusAtendimento.CONCLUIDO);
+        this.status = StatusAtendimento.CONCLUIDO;
+        if (anotacoesTecnicas != null && !anotacoesTecnicas.isBlank()) {
+            this.anotacoesTecnicas = anotacoesTecnicas.trim();
+        } else {
+            this.anotacoesTecnicas = null;
+        }
+    }
+
+    /**
+     * Transita o atendimento de {@code AGENDADO} para {@code CANCELADO}, preservando
+     * integralmente anotações técnicas, data/hora, cliente, itens, preços praticados e valor total.
+     */
+    public void cancelar() {
+        validarTransicaoPara(StatusAtendimento.CANCELADO);
+        this.status = StatusAtendimento.CANCELADO;
+    }
+
+    private void validarTransicaoPara(StatusAtendimento destino) {
+        if (this.status == null || !this.status.podeTransitarPara(destino)) {
+            throw new InvalidAtendimentoStatusTransitionException(this.status, destino);
+        }
     }
 
     @PrePersist

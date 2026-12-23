@@ -6,5 +6,13 @@ package com.br.lfp.jujubas.agenda.entity;
 public enum StatusAtendimento {
     AGENDADO,
     CONCLUIDO,
-    CANCELADO
+    CANCELADO;
+
+    /**
+     * Valida se o estado atual permite transitar para o estado de destino.
+     * Apenas {@code AGENDADO -> CONCLUIDO} e {@code AGENDADO -> CANCELADO} são permitidos.
+     */
+    public boolean podeTransitarPara(StatusAtendimento destino) {
+        return this == AGENDADO && (destino == CONCLUIDO || destino == CANCELADO);
+    }
 }

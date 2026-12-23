@@ -2,6 +2,7 @@ package com.br.lfp.jujubas.agenda.controller;
 
 import com.br.lfp.jujubas.agenda.dto.AtendimentoRequest;
 import com.br.lfp.jujubas.agenda.dto.AtendimentoResponse;
+import com.br.lfp.jujubas.agenda.dto.ConcluirAtendimentoRequest;
 import com.br.lfp.jujubas.agenda.service.AtendimentoService;
 import com.br.lfp.jujubas.auth.dto.ApiErrorResponse;
 import com.br.lfp.jujubas.auth.security.OpenApiConfig;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -102,5 +104,49 @@ public class AtendimentoController {
             @Parameter(description = "Identificador numérico do atendimento")
             @PathVariable Long id) {
         return ResponseEntity.ok(atendimentoService.buscarPorId(id));
+    }
+
+    @PatchMapping("/{id}/concluir")
+    @Operation(
+            summary = "Concluir atendimento agendado pertencente à cabeleireira autenticada",
+            description = "Transita o status de AGENDADO para CONCLUIDO preservando integralmente itens, precoPraticado e valorTotal. "
+                    + "Aceita opcionalmente anotacoesTecnicas no corpo (compatível com o card [S3-04]).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Atendimento concluído com sucesso (status CONCLUIDO)"),
+            @ApiResponse(responseCode = "400", description = "Identificador inválido ou JSON malformado",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Atendimento inexistente ou de outra cabeleireira",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Transição de status inválida (atendimento já está CONCLUIDO ou CANCELADO)",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    public ResponseEntity<AtendimentoResponse> concluir(
+            @Parameter(description = "Identificador numérico do atendimento")
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) ConcluirAtendimentoRequest request) {
+        return ResponseEntity.ok(atendimentoService.concluir(id, request));
+    }
+
+    @PatchMapping("/{id}/cancelar")
+    @Operation(
+            summary = "Cancelar atendimento agendado pertencente à cabeleireira autenticada",
+            description = "Transita o status de AGENDADO para CANCELADO preservando integralmente itens, precoPraticado, valorTotal e dados pré-existentes.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Atendimento cancelado com sucesso (status CANCELADO)"),
+            @ApiResponse(responseCode = "400", description = "Identificador inválido",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Atendimento inexistente ou de outra cabeleireira",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Transição de status inválida (atendimento já está CONCLUIDO ou CANCELADO)",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    public ResponseEntity<AtendimentoResponse> cancelar(
+            @Parameter(description = "Identificador numérico do atendimento")
+            @PathVariable Long id) {
+        return ResponseEntity.ok(atendimentoService.cancelar(id));
     }
 }
