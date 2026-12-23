@@ -28,6 +28,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -106,6 +107,25 @@ public class Atendimento {
         }
         this.itens.remove(item);
         item.setAtendimento(null);
+    }
+
+    /**
+     * Recalcula e atualiza o valorTotal do atendimento como a soma exata dos
+     * precoPraticado de todos os itens vinculados, com escala monetária fixa de 2
+     * casas decimais e sem arredondamentos intermediários.
+     */
+    public BigDecimal recalcularValorTotal() {
+        BigDecimal soma = new BigDecimal("0.00");
+        if (this.itens != null) {
+            for (ItemAtendimento item : this.itens) {
+                if (item != null && item.getPrecoPraticado() != null) {
+                    soma = soma.add(item.getPrecoPraticado());
+                }
+            }
+        }
+        BigDecimal normalizado = soma.setScale(2, RoundingMode.UNNECESSARY);
+        this.valorTotal = normalizado;
+        return normalizado;
     }
 
     @PrePersist

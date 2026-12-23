@@ -2,7 +2,6 @@ package com.br.lfp.jujubas.agenda.service;
 
 import com.br.lfp.jujubas.agenda.dto.AtendimentoRequest;
 import com.br.lfp.jujubas.agenda.dto.AtendimentoResponse;
-import com.br.lfp.jujubas.agenda.dto.ItemAtendimentoRequest;
 import com.br.lfp.jujubas.agenda.entity.Atendimento;
 import com.br.lfp.jujubas.agenda.entity.ItemAtendimento;
 import com.br.lfp.jujubas.agenda.entity.StatusAtendimento;
@@ -20,7 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -54,13 +52,14 @@ public class AtendimentoService {
                 CLIENTE_RESOURCE_NAME);
 
         Map<Long, Servico> servicosCache = new HashMap<>();
-        List<Servico> servicosSolicitados = request.servicos().stream()
-                .map(ItemAtendimentoRequest::servicoId)
-                .map(servicoId -> servicosCache.computeIfAbsent(
-                        servicoId,
-                        id -> domainOwnershipGuard.requireOwned(
-                                servicoRepository.findByIdAndUsuarioIdAndAtivoTrue(id, usuarioId),
-                                SERVICO_RESOURCE_NAME)))
+        List<ItemSolicitadoResolvido> itensResolvidos = request.servicos().stream()
+                .map(itemRequest -> new ItemSolicitadoResolvido(
+                        servicosCache.computeIfAbsent(
+                                itemRequest.servicoId(),
+                                id -> domainOwnershipGuard.requireOwned(
+                                        servicoRepository.findByIdAndUsuarioIdAndAtivoTrue(id, usuarioId),
+                                        SERVICO_RESOURCE_NAME)),
+                        itemRequest.precoPraticado()))
                 .toList();
 
         Atendimento novoAtendimento = Atendimento.builder()
@@ -71,20 +70,19 @@ public class AtendimentoService {
                 .valorTotal(new BigDecimal("0.00"))
                 .build();
 
-        BigDecimal valorTotal = new BigDecimal("0.00");
-        for (Servico servico : servicosSolicitados) {
-            BigDecimal precoPraticado = servico.getPrecoPadrao().setScale(2, RoundingMode.UNNECESSARY);
-            ItemAtendimento item = ItemAtendimento.builder()
-                    .servico(servico)
-                    .precoPraticado(precoPraticado)
-                    .build();
+        for (ItemSolicitadoResolvido itemResolvido : itensResolvidos) {
+            ItemAtendimento item = ItemAtendimento.registrar(
+                    itemResolvido.servico(),
+                    itemResolvido.precoPraticado());
             novoAtendimento.adicionarItem(item);
-            valorTotal = valorTotal.add(precoPraticado);
         }
-        novoAtendimento.setValorTotal(valorTotal.setScale(2, RoundingMode.UNNECESSARY));
+        novoAtendimento.recalcularValorTotal();
 
         Atendimento salvo = atendimentoRepository.save(novoAtendimento);
         return AtendimentoResponse.from(salvo);
+    }
+
+    private record ItemSolicitadoResolvido(Servico servico, BigDecimal precoPraticado) {
     }
 
     @Transactional(readOnly = true)

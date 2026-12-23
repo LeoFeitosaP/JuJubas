@@ -43,14 +43,21 @@ public class AtendimentoController {
     private final AtendimentoService atendimentoService;
 
     @PostMapping
-    @Operation(summary = "Agendar novo atendimento vinculado à cabeleireira autenticada")
+    @Operation(
+            summary = "Agendar novo atendimento vinculado à cabeleireira autenticada",
+            description = "Registra atomicamente o atendimento e múltiplos itens de serviço, preservando a fotografia "
+                    + "do precoPraticado em cada item (opcional na entrada ou copiado do precoPadrao vigente) e "
+                    + "calculando valorTotal exclusivamente no servidor.")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Atendimento agendado com sucesso"),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos ou payload malformado",
+            @ApiResponse(responseCode = "201",
+                    description = "Atendimento agendado com sucesso (sempre iniciado com status AGENDADO e valorTotal calculado no servidor)"),
+            @ApiResponse(responseCode = "400",
+                    description = "Dados inválidos, precoPraticado fora dos limites monetários ou payload malformado",
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado",
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Cliente ou serviço inexistente, inativo ou de outra cabeleireira",
+            @ApiResponse(responseCode = "404",
+                    description = "Cliente ou algum serviço informado não existe, está inativo ou pertence a outra cabeleireira (nenhum registro é gravado)",
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     public ResponseEntity<AtendimentoResponse> criar(@Valid @RequestBody AtendimentoRequest request) {

@@ -20,6 +20,8 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Objects;
 
 import com.br.lfp.jujubas.catalogo.entity.Servico;
 
@@ -56,6 +58,32 @@ public class ItemAtendimento {
     @Digits(integer = 8, fraction = 2)
     @Column(name = "preco_praticado", nullable = false, precision = 10, scale = 2)
     private BigDecimal precoPraticado;
+
+    /**
+     * Registra um item de atendimento preservando uma fotografia independente do
+     * preço praticado (valor específico informado ou cópia do precoPadrao vigente).
+     */
+    public static ItemAtendimento registrar(Servico servico, BigDecimal precoInformado) {
+        Objects.requireNonNull(servico, "Serviço do item de atendimento é obrigatório.");
+        BigDecimal precoBase = precoInformado != null
+                ? precoInformado
+                : Objects.requireNonNull(servico.getPrecoPadrao(), "Preço padrão do serviço é obrigatório.");
+
+        if (precoBase.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Preço praticado não pode ser negativo.");
+        }
+
+        BigDecimal precoFotografado = precoBase.setScale(2, RoundingMode.UNNECESSARY);
+        if (precoFotografado.precision() - precoFotografado.scale() > 8) {
+            throw new IllegalArgumentException(
+                    "Preço praticado deve ter no máximo 8 dígitos inteiros e 2 casas decimais.");
+        }
+
+        return ItemAtendimento.builder()
+                .servico(servico)
+                .precoPraticado(precoFotografado)
+                .build();
+    }
 
     @Override
     public boolean equals(Object o) {
