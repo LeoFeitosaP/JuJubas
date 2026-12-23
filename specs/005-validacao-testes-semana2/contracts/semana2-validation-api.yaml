@@ -1,0 +1,555 @@
+openapi: 3.1.0
+info:
+  title: Software da Juju API — Semana 2
+  version: 1.0.0
+  description: >
+    Contrato consolidado dos endpoints da Semana 2 (Auth, Clientes e Catálogo de Serviços)
+    com autenticação stateless via Bearer JWT, isolamento estrito de domínio por cabeleireira
+    e respostas de erro padronizadas via ApiErrorResponse.
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local de desenvolvimento
+tags:
+  - name: Auth
+    description: Autenticação stateless, cadastro controlado e perfil da cabeleireira autenticada
+  - name: Clientes
+    description: CRUD e busca de clientes com isolamento estrito por cabeleireira
+  - name: Catálogo de Serviços
+    description: CRUD e filtragem de serviços com isolamento estrito por cabeleireira
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Autenticar cabeleireira e emitir JWT Bearer
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Autenticação realizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaTypeError'
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Cadastrar nova cabeleireira (quando habilitado por configuração)
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Conta criada com sucesso e token JWT emitido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaTypeError'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Consultar perfil básico da cabeleireira autenticada
+      operationId: getCurrentProfile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Perfil da profissional autenticada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioProfileResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /clientes:
+    post:
+      tags: [Clientes]
+      summary: Cadastrar nova cliente no domínio da cabeleireira autenticada
+      operationId: criarCliente
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteRequest'
+      responses:
+        '201':
+          description: Cliente cadastrada com sucesso
+          headers:
+            Location:
+              description: URI da cliente recém-criada
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaTypeError'
+    get:
+      tags: [Clientes]
+      summary: Listar clientes ativas da cabeleireira autenticada
+      operationId: listarClientes
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: busca
+          in: query
+          required: false
+          description: Termo parcial case-insensitive para filtro por nome ou telefone
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de clientes ativas da cabeleireira autenticada
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClienteResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /clientes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador numérico da cliente
+        schema:
+          type: integer
+          format: int64
+    get:
+      tags: [Clientes]
+      summary: Detalhar cliente ativa por identificador
+      operationId: buscarClientePorId
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dados completos da cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    put:
+      tags: [Clientes]
+      summary: Atualizar dados cadastrais da cliente
+      operationId: atualizarCliente
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteRequest'
+      responses:
+        '200':
+          description: Cliente atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaTypeError'
+    delete:
+      tags: [Clientes]
+      summary: Inativar cliente logicamente preservando histórico
+      operationId: inativarCliente
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Cliente inativada com sucesso
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /servicos:
+    post:
+      tags: [Catálogo de Serviços]
+      summary: Cadastrar novo serviço no catálogo da cabeleireira autenticada
+      operationId: criarServico
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicoRequest'
+      responses:
+        '201':
+          description: Serviço cadastrado com sucesso
+          headers:
+            Location:
+              description: URI do serviço recém-criado
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaTypeError'
+    get:
+      tags: [Catálogo de Serviços]
+      summary: Listar serviços ativos da cabeleireira autenticada
+      operationId: listarServicos
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          description: Filtro opcional por categoria (case-insensitive)
+          schema:
+            type: string
+        - name: busca
+          in: query
+          required: false
+          description: Termo parcial opcional para busca em nomeVariacao (case-insensitive)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista ordenada de serviços ativos da cabeleireira autenticada
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServicoResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /servicos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador numérico do serviço
+        schema:
+          type: integer
+          format: int64
+    get:
+      tags: [Catálogo de Serviços]
+      summary: Detalhar serviço ativo por identificador
+      operationId: buscarServicoPorId
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dados completos do serviço
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    put:
+      tags: [Catálogo de Serviços]
+      summary: Atualizar serviço do catálogo
+      operationId: atualizarServico
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicoRequest'
+      responses:
+        '200':
+          description: Serviço atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaTypeError'
+    delete:
+      tags: [Catálogo de Serviços]
+      summary: Inativar serviço logicamente preservando atendimentos históricos
+      operationId: inativarServico
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Serviço inativado com sucesso
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequestError:
+      description: Dados inválidos, payload malformado ou tipo de parâmetro incompatível
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    UnauthorizedError:
+      description: Credenciais inválidas ou token ausente, malformado, adulterado ou expirado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    ForbiddenError:
+      description: Operação proibida ou cadastro público desabilitado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    NotFoundError:
+      description: Recurso inexistente, inativo ou pertencente a outra cabeleireira
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    ConflictError:
+      description: Conflito de integridade de dados (ex. e-mail duplicado)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    UnsupportedMediaTypeError:
+      description: Tipo de mídia não suportado na requisição
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 150
+        senha:
+          type: string
+          minLength: 1
+          maxLength: 100
+
+    RegisterRequest:
+      type: object
+      required: [nome, email, senha]
+      properties:
+        nome:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 150
+        senha:
+          type: string
+          minLength: 8
+          maxLength: 100
+
+    UsuarioProfileResponse:
+      type: object
+      required: [id, nome, email, criadoEm]
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        email:
+          type: string
+        criadoEm:
+          type: string
+          format: date-time
+
+    AuthResponse:
+      type: object
+      required: [accessToken, tokenType, expiresInSeconds, usuario]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          example: Bearer
+        expiresInSeconds:
+          type: integer
+          format: int64
+        usuario:
+          $ref: '#/components/schemas/UsuarioProfileResponse'
+
+    ClienteRequest:
+      type: object
+      required: [nome, telefone]
+      properties:
+        nome:
+          type: string
+          maxLength: 150
+        telefone:
+          type: string
+          maxLength: 20
+        dataNascimento:
+          type: string
+          format: date
+          nullable: true
+        observacoesGerais:
+          type: string
+          nullable: true
+
+    ClienteResponse:
+      type: object
+      required: [id, nome, telefone]
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        telefone:
+          type: string
+        dataNascimento:
+          type: string
+          format: date
+          nullable: true
+        observacoesGerais:
+          type: string
+          nullable: true
+
+    ServicoRequest:
+      type: object
+      required: [categoria, nomeVariacao, precoPadrao]
+      properties:
+        categoria:
+          type: string
+          maxLength: 150
+        nomeVariacao:
+          type: string
+          maxLength: 150
+        precoPadrao:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+        diasRecorrencia:
+          type: integer
+          minimum: 1
+          nullable: true
+
+    ServicoResponse:
+      type: object
+      required: [id, categoria, nomeVariacao, precoPadrao]
+      properties:
+        id:
+          type: integer
+          format: int64
+        categoria:
+          type: string
+        nomeVariacao:
+          type: string
+        precoPadrao:
+          type: number
+        diasRecorrencia:
+          type: integer
+          nullable: true
+
+    FieldValidationError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    ApiErrorResponse:
+      type: object
+      required: [timestamp, status, error, message, path, fieldErrors]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldValidationError'

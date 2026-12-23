@@ -1,0 +1,419 @@
+openapi: 3.1.0
+info:
+  title: Software da Juju — API de Atendimentos (Agenda)
+  version: 1.1.0
+  description: |
+    Contrato HTTP do módulo `agenda` para o backend do Software da Juju (Cards S3-01 + S3-02).
+    S3-02 adiciona `precoPraticado` opcional por item na criação (fotografia do preço) e formaliza que
+    `valorTotal` é sempre calculado no servidor como a soma exata dos `precoPraticado` dos itens; qualquer
+    `valorTotal`, `status` ou `usuarioId` enviado no corpo é ignorado. Reajustes posteriores de
+    `precoPadrao` no catálogo nunca alteram `precoPraticado` nem `valorTotal` de atendimentos já gravados.
+    Todas as operações exigem autenticação stateless via cabeçalho `Authorization: Bearer <token>`,
+    vinculam e filtram registros estritamente pela cabeleireira autenticada e retornam HTTP 404
+    para clientes, serviços (na criação) ou atendimentos inexistentes, inativos ou pertencentes
+    a outra profissional (política anti-enumeração).
+
+servers:
+  - url: http://localhost:8080
+    description: Ambiente de desenvolvimento local
+
+security:
+  - bearerAuth: []
+
+paths:
+  /atendimentos:
+    post:
+      tags:
+        - Agenda (Atendimentos)
+      summary: Agenda um novo atendimento vinculado automaticamente à cabeleireira autenticada
+      operationId: criarAtendimento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtendimentoRequest'
+            examples:
+              servicoUnico:
+                summary: Agendamento com um único serviço
+                value:
+                  clienteId: 1
+                  dataHora: '2026-12-22T14:00:00'
+                  servicos:
+                    - servicoId: 10
+              multiplosServicos:
+                summary: Agendamento com múltiplos serviços (preços copiados do catálogo)
+                value:
+                  clienteId: 1
+                  dataHora: '2026-12-23T09:30:00'
+                  servicos:
+                    - servicoId: 10
+                    - servicoId: 12
+                    - servicoId: 15
+              precoEspecificoMisto:
+                summary: Itens com preço específico (desconto/cortesia) misturados a itens com preço do catálogo
+                value:
+                  clienteId: 1
+                  dataHora: '2026-12-23T11:00:00'
+                  servicos:
+                    - servicoId: 10
+                      precoPraticado: 100.00
+                    - servicoId: 12
+                    - servicoId: 15
+                      precoPraticado: 0.00
+              valorTotalIgnorado:
+                summary: valorTotal enviado pelo cliente é ignorado (total sempre derivado dos itens)
+                value:
+                  clienteId: 1
+                  dataHora: '2026-12-23T15:00:00'
+                  valorTotal: 1.00
+                  servicos:
+                    - servicoId: 10
+      responses:
+        '201':
+          description: Atendimento agendado com sucesso (sempre iniciado com status AGENDADO)
+          headers:
+            Location:
+              description: URI do recurso criado (`/atendimentos/{id}`)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtendimentoResponse'
+        '400':
+          description: Erro de validação nos dados de entrada ou JSON malformado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-21T10:00:00Z'
+                status: 400
+                error: Bad Request
+                message: Dados de entrada inválidos.
+                path: /atendimentos
+                fieldErrors:
+                  - field: servicos[1].precoPraticado
+                    message: Preço praticado não pode ser negativo.
+        '401':
+          description: Token ausente, malformado, com assinatura inválida, expirado ou conta inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Cliente ou algum serviço informado não existe, está inativo ou pertence a outra cabeleireira (nenhum atendimento nem item é gravado)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-21T10:00:00Z'
+                status: 404
+                error: Not Found
+                message: Cliente não encontrado(a).
+                path: /atendimentos
+                fieldErrors: []
+
+    get:
+      tags:
+        - Agenda (Atendimentos)
+      summary: Lista cronologicamente os atendimentos da cabeleireira autenticada com filtros opcionais por data ou período
+      operationId: listarAtendimentos
+      parameters:
+        - name: data
+          in: query
+          required: false
+          description: Data específica (YYYY-MM-DD) para visão diária cobrindo o dia inteiro. Mutuamente exclusiva com `inicio` e `fim`.
+          schema:
+            type: string
+            format: date
+          example: '2026-12-22'
+        - name: inicio
+          in: query
+          required: false
+          description: Data inicial inclusiva (YYYY-MM-DD) para visão semanal ou por período. Deve ser informada em conjunto com `fim`.
+          schema:
+            type: string
+            format: date
+          example: '2026-12-21'
+        - name: fim
+          in: query
+          required: false
+          description: Data final inclusiva (YYYY-MM-DD) para visão semanal ou por período. Deve ser igual ou posterior a `inicio`.
+          schema:
+            type: string
+            format: date
+          example: '2026-12-27'
+      responses:
+        '200':
+          description: Lista cronológica (dataHora crescente) dos atendimentos da cabeleireira autenticada
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AtendimentoResponse'
+        '400':
+          description: Formato de data inválido, intervalo incompleto, inicio posterior a fim ou combinação conflitante de `data` com `inicio`/`fim`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-21T10:00:00Z'
+                status: 400
+                error: Bad Request
+                message: A data de 'inicio' não pode ser posterior à data de 'fim'.
+                path: /atendimentos
+                fieldErrors: []
+        '401':
+          description: Token ausente, malformado, com assinatura inválida, expirado ou conta inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /atendimentos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador único do atendimento
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+
+    get:
+      tags:
+        - Agenda (Atendimentos)
+      summary: Detalha um atendimento pertencente à cabeleireira autenticada
+      operationId: buscarAtendimentoPorId
+      responses:
+        '200':
+          description: Dados completos do atendimento (inclui cliente resumida e itens vinculados mesmo após inativação lógica posterior)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtendimentoResponse'
+        '400':
+          description: Identificador inválido no caminho da requisição
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token ausente, malformado, com assinatura inválida, expirado ou conta inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Atendimento inexistente ou pertencente a outra cabeleireira
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-21T10:00:00Z'
+                status: 404
+                error: Not Found
+                message: Atendimento não encontrado(a).
+                path: /atendimentos/99
+                fieldErrors: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    StatusAtendimento:
+      type: string
+      enum:
+        - AGENDADO
+        - CONCLUIDO
+        - CANCELADO
+      example: AGENDADO
+
+    ItemAtendimentoRequest:
+      type: object
+      required:
+        - servicoId
+      properties:
+        servicoId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Identificador de serviço ativo pertencente ao catálogo da cabeleireira autenticada
+          example: 10
+        precoPraticado:
+          type:
+            - number
+            - 'null'
+          format: decimal
+          minimum: 0
+          maximum: 99999999.99
+          multipleOf: 0.01
+          description: |
+            Opcional. Preço específico deste item no atendimento (ajuste, desconto ou cortesia), ≥ 0 e com no
+            máximo 8 dígitos inteiros e 2 casas decimais. Quando ausente ou nulo, o servidor copia o
+            `precoPadrao` vigente do serviço. Nunca altera o `precoPadrao` do catálogo.
+          example: 100.00
+
+    AtendimentoRequest:
+      type: object
+      required:
+        - clienteId
+        - dataHora
+        - servicos
+      properties:
+        clienteId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Identificador de cliente ativa pertencente à cabeleireira autenticada
+          example: 1
+        dataHora:
+          type: string
+          format: date-time
+          description: Data e hora do atendimento (ISO-8601 sem fuso obrigatório)
+          example: '2026-12-22T14:00:00'
+        servicos:
+          type: array
+          minItems: 1
+          description: Lista obrigatória e não vazia de serviços a vincular ao atendimento (repetições permitidas; cada entrada gera um item)
+          items:
+            $ref: '#/components/schemas/ItemAtendimentoRequest'
+
+    ClienteResumoResponse:
+      type: object
+      required:
+        - id
+        - nome
+        - telefone
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nome:
+          type: string
+          example: Maria Silva
+        telefone:
+          type: string
+          example: (11) 99999-8888
+
+    ItemAtendimentoResponse:
+      type: object
+      required:
+        - id
+        - servicoId
+        - categoria
+        - nomeVariacao
+        - precoPraticado
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 50
+        servicoId:
+          type: integer
+          format: int64
+          example: 10
+        categoria:
+          type: string
+          example: Coloração
+        nomeVariacao:
+          type: string
+          example: Retoque de Raiz
+        precoPraticado:
+          type: number
+          format: decimal
+          description: Fotografia do preço gravada no registro; independente de reajustes posteriores no catálogo
+          example: 180.00
+
+    AtendimentoResponse:
+      type: object
+      required:
+        - id
+        - dataHora
+        - status
+        - valorTotal
+        - cliente
+        - itens
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 100
+        dataHora:
+          type: string
+          format: date-time
+          example: '2026-12-22T14:00:00'
+        status:
+          $ref: '#/components/schemas/StatusAtendimento'
+        valorTotal:
+          type: number
+          format: decimal
+          description: Soma exata dos `precoPraticado` de todos os itens, calculada exclusivamente no servidor
+          example: 180.00
+        anotacoesTecnicas:
+          type:
+            - string
+            - 'null'
+          example: null
+        cliente:
+          $ref: '#/components/schemas/ClienteResumoResponse'
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemAtendimentoResponse'
+
+    FieldValidationError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          example: servicos
+        message:
+          type: string
+          example: Informe ao menos um serviço para o atendimento.
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+        - fieldErrors
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-12-21T10:00:00Z'
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+          example: Dados de entrada inválidos.
+        path:
+          type: string
+          example: /atendimentos
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldValidationError'

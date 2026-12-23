@@ -1,0 +1,339 @@
+openapi: 3.1.0
+info:
+  title: Software da Juju — API do Catálogo de Serviços
+  version: 1.0.0
+  description: |
+    Contrato HTTP do módulo `catalogo` para o backend do Software da Juju (Card S2-03).
+    Todas as operações exigem autenticação stateless via cabeçalho `Authorization: Bearer <token>`,
+    vinculam e filtram registros estritamente pela cabeleireira autenticada e retornam HTTP 404
+    para serviços inexistentes, inativos ou pertencentes a outra profissional (política anti-enumeração).
+
+servers:
+  - url: http://localhost:8080
+    description: Ambiente de desenvolvimento local
+
+security:
+  - bearerAuth: []
+
+paths:
+  /servicos:
+    post:
+      tags:
+        - Catálogo de Serviços
+      summary: Cadastra um novo serviço vinculado automaticamente à cabeleireira autenticada
+      operationId: criarServico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicoRequest'
+            examples:
+              corteComRecorrencia:
+                summary: Corte com tratamento e recorrência
+                value:
+                  categoria: Corte
+                  nomeVariacao: Com Tratamento
+                  precoPadrao: 120.00
+                  diasRecorrencia: 120
+              mechasAvulso:
+                summary: Mechas sem recorrência informada
+                value:
+                  categoria: Mechas
+                  nomeVariacao: Loiro/Moreno Iluminado com descolorante
+                  precoPadrao: 450.00
+      responses:
+        '201':
+          description: Serviço cadastrado com sucesso
+          headers:
+            Location:
+              description: URI do recurso criado (`/servicos/{id}`)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicoResponse'
+        '400':
+          description: Erro de validação nos dados de entrada ou JSON malformado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-15T14:20:00Z'
+                status: 400
+                error: Bad Request
+                message: Dados de entrada inválidos.
+                path: /servicos
+                fieldErrors:
+                  - field: precoPadrao
+                    message: Preço padrão não pode ser negativo.
+        '401':
+          description: Token ausente, malformado, com assinatura inválida, expirado ou conta inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+    get:
+      tags:
+        - Catálogo de Serviços
+      summary: Lista os serviços ativos da cabeleireira autenticada com filtros opcionais por categoria e nome/variação
+      operationId: listarServicos
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          description: Filtro opcional por categoria exata (case-insensitive, ignorando espaços externos)
+          schema:
+            type: string
+          example: Coloração
+        - name: busca
+          in: query
+          required: false
+          description: Termo opcional para correspondência parcial em nomeVariacao (case-insensitive, ignorando espaços externos)
+          schema:
+            type: string
+          example: raiz
+      responses:
+        '200':
+          description: Lista ordenada por categoria e nome/variação dos serviços ativos pertencentes à cabeleireira autenticada
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServicoResponse'
+        '401':
+          description: Token ausente, malformado, com assinatura inválida, expirado ou conta inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /servicos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador único do serviço
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+
+    get:
+      tags:
+        - Catálogo de Serviços
+      summary: Detalha um serviço ativo pertencente à cabeleireira autenticada
+      operationId: buscarServicoPorId
+      responses:
+        '200':
+          description: Dados completos do serviço
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicoResponse'
+        '400':
+          description: Identificador inválido no caminho da requisição
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token ausente, malformado, com assinatura inválida, expirado ou conta inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Serviço inexistente, inativo ou pertencente a outra cabeleireira
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-15T14:20:00Z'
+                status: 404
+                error: Not Found
+                message: Serviço não encontrado(a).
+                path: /servicos/99
+                fieldErrors: []
+
+    put:
+      tags:
+        - Catálogo de Serviços
+      summary: Atualiza os dados de um serviço ativo da cabeleireira autenticada
+      operationId: atualizarServico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicoRequest'
+      responses:
+        '200':
+          description: Serviço atualizado com sucesso (sem alterar preços praticados em atendimentos históricos)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicoResponse'
+        '400':
+          description: Erro de validação, JSON malformado ou identificador inválido no caminho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token ausente, malformado, com assinatura inválida, expirado ou conta inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Serviço inexistente, inativo ou pertencente a outra cabeleireira
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+    delete:
+      tags:
+        - Catálogo de Serviços
+      summary: Inativa logicamente (soft delete) um serviço da cabeleireira autenticada preservando histórico de atendimentos
+      operationId: inativarServico
+      responses:
+        '204':
+          description: Serviço inativado com sucesso (sem corpo de resposta)
+        '400':
+          description: Identificador inválido no caminho da requisição
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token ausente, malformado, com assinatura inválida, expirado ou conta inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Serviço inexistente, já inativo ou pertencente a outra cabeleireira
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ServicoRequest:
+      type: object
+      required:
+        - categoria
+        - nomeVariacao
+        - precoPadrao
+      properties:
+        categoria:
+          type: string
+          minLength: 1
+          maxLength: 150
+          description: Categoria do serviço no catálogo do salão (não pode estar em branco)
+          example: Coloração
+        nomeVariacao:
+          type: string
+          minLength: 1
+          maxLength: 150
+          description: Nome ou variação do serviço (não pode estar em branco)
+          example: Retoque de Raiz
+        precoPadrao:
+          type: number
+          format: decimal
+          minimum: 0
+          description: Preço padrão exato com até 8 dígitos inteiros e 2 casas decimais (>= 0.00)
+          example: 180.00
+        diasRecorrencia:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          description: Prazo opcional sugerido em dias para retorno (inteiro positivo quando informado)
+          example: 45
+
+    ServicoResponse:
+      type: object
+      required:
+        - id
+        - categoria
+        - nomeVariacao
+        - precoPadrao
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        categoria:
+          type: string
+          example: Coloração
+        nomeVariacao:
+          type: string
+          example: Retoque de Raiz
+        precoPadrao:
+          type: number
+          format: decimal
+          example: 180.00
+        diasRecorrencia:
+          type:
+            - integer
+            - 'null'
+          example: 45
+
+    FieldValidationError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          example: categoria
+        message:
+          type: string
+          example: Categoria do serviço é obrigatória.
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+        - fieldErrors
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-12-15T14:20:00Z'
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+          example: Dados de entrada inválidos.
+        path:
+          type: string
+          example: /servicos
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldValidationError'

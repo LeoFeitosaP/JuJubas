@@ -1,0 +1,473 @@
+openapi: 3.1.0
+info:
+  title: Software da Juju — Ficha Técnica e Histórico por Cliente API
+  version: 1.0.0
+  description: |
+    Contratos REST do card **[S3-04]** para salvamento/edição de anotações técnicas no atendimento
+    e consulta do histórico cronológico completo (ficha técnica) por cliente, com isolamento estrito
+    por cabeleireira autenticada.
+
+    Inclui nota de compatibilidade para `PATCH /atendimentos/{id}/concluir` (`[S3-03]`) preservando
+    anotações técnicas pré-existentes quando o campo for omitido.
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Agenda (Atendimentos)
+    description: Registro e atualização de anotações técnicas e conclusão de atendimentos
+  - name: Clientes
+    description: Consulta do histórico cronológico completo (ficha técnica) no perfil da cliente
+
+paths:
+  /atendimentos/{id}/anotacoes-tecnicas:
+    patch:
+      tags:
+        - Agenda (Atendimentos)
+      operationId: atualizarAnotacoesTecnicas
+      summary: Registrar, editar ou limpar anotações técnicas de um atendimento
+      description: |
+        Registra, atualiza ou limpa o campo `anotacoesTecnicas` (texto livre longo) de um atendimento
+        pertencente à cabeleireira autenticada, independentemente da situação (`AGENDADO`, `CONCLUIDO`
+        ou `CANCELADO`).
+
+        Textos preenchidos recebem remoção apenas de espaços em branco externos (`trim`). Valores
+        `null`, string vazia (`""`) ou composta exclusivamente por espaços em branco limpam o campo
+        (`null`). Os demais dados (`status`, `dataHora`, `cliente`, `itens`, `precoPraticado` e
+        `valorTotal`) são integralmente preservados.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador numérico do atendimento
+          schema:
+            type: integer
+            format: int64
+          example: 102
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtualizarAnotacoesTecnicasRequest'
+            examples:
+              salvarFormulaLonga:
+                summary: Registrar fórmula detalhada com múltiplas linhas
+                value:
+                  anotacoesTecnicas: "Raiz: 7.1 (30g) + 7.0 (15g) + OX 20vol (1:1.5)\nComprimento: tonalizante 8.1 com OX 10vol\nTempo de pausa: 35 minutos\nObs: ótima cobertura de brancos, hidratar no retorno."
+              limparAnotacoes:
+                summary: Limpar anotações técnicas explicitamente
+                value:
+                  anotacoesTecnicas: null
+      responses:
+        '200':
+          description: Atendimento atualizado com as anotações técnicas persistidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtendimentoResponse'
+              example:
+                id: 102
+                dataHora: '2026-12-23T14:30:00'
+                status: CONCLUIDO
+                valorTotal: 245.50
+                anotacoesTecnicas: "Raiz: 7.1 (30g) + 7.0 (15g) + OX 20vol (1:1.5)\nComprimento: tonalizante 8.1 com OX 10vol\nTempo de pausa: 35 minutos\nObs: ótima cobertura de brancos, hidratar no retorno."
+                cliente:
+                  id: 10
+                  nome: Maria Silva
+                  telefone: '(11) 99999-8888'
+                itens:
+                  - id: 501
+                    servicoId: 20
+                    categoria: Corte
+                    nomeVariacao: Feminino
+                    precoPraticado: 80.00
+                  - id: 502
+                    servicoId: 21
+                    categoria: Coloração
+                    nomeVariacao: Retoque de Raiz
+                    precoPraticado: 165.50
+        '400':
+          description: Identificador inválido, corpo ausente ou JSON malformado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-23T15:00:00Z'
+                status: 400
+                error: Bad Request
+                message: Corpo da requisição inválido ou malformado.
+                path: /atendimentos/102/anotacoes-tecnicas
+                fieldErrors: []
+        '401':
+          description: Token JWT ausente, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Atendimento inexistente ou pertencente a outra cabeleireira (anti-enumeração)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-23T15:00:00Z'
+                status: 404
+                error: Not Found
+                message: Atendimento não encontrado.
+                path: /atendimentos/999/anotacoes-tecnicas
+                fieldErrors: []
+        '415':
+          description: Tipo de mídia não suportado (utilize application/json)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /atendimentos/{id}/concluir:
+    patch:
+      tags:
+        - Agenda (Atendimentos)
+      operationId: concluirAtendimento
+      summary: Concluir atendimento agendado (compatibilidade [S3-03] / [S3-04])
+      description: |
+        Transita um atendimento `AGENDADO` para `CONCLUIDO`, preservando integralmente itens,
+        `precoPraticado` e `valorTotal`.
+
+        **Compatibilidade [S3-04]**:
+        - Se `anotacoesTecnicas` for enviado preenchido, é normalizado (`trim`) e persistido atomicamente.
+        - Se `anotacoesTecnicas` for enviado vazio (`""`) ou apenas espaços, limpa o campo (`null`).
+        - Se o corpo for omitido ou `anotacoesTecnicas` for `null`/omitido (`{}`), eventuais
+          `anotacoesTecnicas` pré-existentes no atendimento são **preservadas**.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador numérico do atendimento
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConcluirAtendimentoRequest'
+      responses:
+        '200':
+          description: Atendimento concluído com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtendimentoResponse'
+        '400':
+          description: Identificador inválido ou JSON malformado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token JWT ausente, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Atendimento inexistente ou pertencente a outra cabeleireira (anti-enumeração)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Transição inválida (atendimento já está CONCLUIDO ou CANCELADO)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+  /clientes/{clienteId}/historico:
+    get:
+      tags:
+        - Clientes
+      operationId: listarHistoricoPorCliente
+      summary: Consultar histórico cronológico completo (ficha técnica) da cliente
+      description: |
+        Retorna todos os atendimentos da cliente informada pertencente à cabeleireira autenticada,
+        ordenados por `dataHora` decrescente (do mais recente para o mais antigo) com desempate
+        determinístico por `id` decrescente.
+
+        Clientes próprias inativadas logicamente permanecem consultáveis para rastreabilidade do
+        histórico. Caso a cliente exista e pertença à profissional autenticada, mas não possua
+        atendimentos correspondentes aos filtros, retorna HTTP `200 OK` com lista vazia (`[]`).
+      parameters:
+        - name: clienteId
+          in: path
+          required: true
+          description: Identificador numérico da cliente
+          schema:
+            type: integer
+            format: int64
+          example: 10
+        - name: status
+          in: query
+          required: false
+          description: Filtro opcional pela situação do atendimento
+          schema:
+            $ref: '#/components/schemas/StatusAtendimento'
+        - name: apenasComAnotacoes
+          in: query
+          required: false
+          description: Quando `true`, retorna apenas atendimentos com `anotacoesTecnicas` preenchida (não vazia)
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Histórico cronológico decrescente da cliente (ou lista vazia `[]`)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoricoAtendimentoClienteResponse'
+              examples:
+                historicoPreenchido:
+                  summary: Cliente com atendimentos ordenados do mais recente para o mais antigo
+                  value:
+                    - id: 105
+                      dataHora: '2026-12-23T14:30:00'
+                      status: CONCLUIDO
+                      valorTotal: 245.50
+                      anotacoesTecnicas: 'Retoque raiz 7.1 + OX 20vol (35 min)'
+                      itens:
+                        - id: 601
+                          servicoId: 20
+                          categoria: Corte
+                          nomeVariacao: Feminino
+                          precoPraticado: 80.00
+                        - id: 602
+                          servicoId: 21
+                          categoria: Coloração
+                          nomeVariacao: Retoque de Raiz
+                          precoPraticado: 165.50
+                    - id: 88
+                      dataHora: '2026-10-15T10:00:00'
+                      status: CONCLUIDO
+                      valorTotal: 180.00
+                      anotacoesTecnicas: 'Primeira aplicação 7.0 + OX 20vol'
+                      itens:
+                        - id: 520
+                          servicoId: 21
+                          categoria: Coloração
+                          nomeVariacao: Retoque de Raiz
+                          precoPraticado: 180.00
+                clienteSemHistorico:
+                  summary: Cliente válida sem atendimentos registrados (ou sem match nos filtros)
+                  value: []
+        '400':
+          description: Parâmetro `clienteId`, `status` ou `apenasComAnotacoes` inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-23T15:00:00Z'
+                status: 400
+                error: Bad Request
+                message: 'Parâmetro inválido: status.'
+                path: /clientes/10/historico
+                fieldErrors: []
+        '401':
+          description: Token JWT ausente, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Cliente inexistente ou pertencente a outra cabeleireira (anti-enumeração)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-23T15:00:00Z'
+                status: 404
+                error: Not Found
+                message: Cliente não encontrado.
+                path: /clientes/999/historico
+                fieldErrors: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    StatusAtendimento:
+      type: string
+      enum:
+        - AGENDADO
+        - CONCLUIDO
+        - CANCELADO
+
+    AtualizarAnotacoesTecnicasRequest:
+      type: object
+      properties:
+        anotacoesTecnicas:
+          type:
+            - string
+            - 'null'
+          description: Texto livre longo com fórmulas, misturas, tintas e observações técnicas. `null`, `""` ou apenas espaços limpam o campo.
+
+    ConcluirAtendimentoRequest:
+      type: object
+      properties:
+        anotacoesTecnicas:
+          type:
+            - string
+            - 'null'
+          description: Anotações técnicas opcionais no ato da conclusão. Quando omitido/`null`, preserva valor pré-existente.
+
+    ClienteResumoResponse:
+      type: object
+      required:
+        - id
+        - nome
+        - telefone
+      properties:
+        id:
+          type: integer
+          format: int64
+        nome:
+          type: string
+        telefone:
+          type: string
+
+    ItemAtendimentoResponse:
+      type: object
+      required:
+        - id
+        - servicoId
+        - categoria
+        - nomeVariacao
+        - precoPraticado
+      properties:
+        id:
+          type: integer
+          format: int64
+        servicoId:
+          type: integer
+          format: int64
+        categoria:
+          type: string
+        nomeVariacao:
+          type: string
+        precoPraticado:
+          type: number
+          format: double
+          description: Valor monetário (BigDecimal, escala 2) congelado no momento do atendimento
+
+    AtendimentoResponse:
+      type: object
+      required:
+        - id
+        - dataHora
+        - status
+        - valorTotal
+        - cliente
+        - itens
+      properties:
+        id:
+          type: integer
+          format: int64
+        dataHora:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/StatusAtendimento'
+        valorTotal:
+          type: number
+          format: double
+          description: Valor total (BigDecimal, escala 2) calculado a partir dos precoPraticado dos itens
+        anotacoesTecnicas:
+          type:
+            - string
+            - 'null'
+        cliente:
+          $ref: '#/components/schemas/ClienteResumoResponse'
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemAtendimentoResponse'
+
+    HistoricoAtendimentoClienteResponse:
+      type: object
+      required:
+        - id
+        - dataHora
+        - status
+        - valorTotal
+        - itens
+      properties:
+        id:
+          type: integer
+          format: int64
+        dataHora:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/StatusAtendimento'
+        valorTotal:
+          type: number
+          format: double
+          description: Valor total (BigDecimal, escala 2) do atendimento
+        anotacoesTecnicas:
+          type:
+            - string
+            - 'null'
+        itens:
+          type: array
+          description: Lista ordenada de procedimentos realizados (por id crescente)
+          items:
+            $ref: '#/components/schemas/ItemAtendimentoResponse'
+
+    FieldValidationError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+        - fieldErrors
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldValidationError'
