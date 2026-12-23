@@ -72,6 +72,8 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll();
+                    auth.requestMatchers(HttpMethod.HEAD, "/actuator/health", "/actuator/health/**").permitAll();
                     auth.requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll();
                     if (authProperties.openapiPublic()) {
                         auth.requestMatchers(
