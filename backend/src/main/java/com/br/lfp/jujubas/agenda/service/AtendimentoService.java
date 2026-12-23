@@ -2,7 +2,9 @@ package com.br.lfp.jujubas.agenda.service;
 
 import com.br.lfp.jujubas.agenda.dto.AtendimentoRequest;
 import com.br.lfp.jujubas.agenda.dto.AtendimentoResponse;
+import com.br.lfp.jujubas.agenda.dto.AtualizarAnotacoesTecnicasRequest;
 import com.br.lfp.jujubas.agenda.dto.ConcluirAtendimentoRequest;
+import com.br.lfp.jujubas.agenda.dto.HistoricoAtendimentoClienteResponse;
 import com.br.lfp.jujubas.agenda.entity.Atendimento;
 import com.br.lfp.jujubas.agenda.entity.ItemAtendimento;
 import com.br.lfp.jujubas.agenda.entity.StatusAtendimento;
@@ -137,6 +139,49 @@ public class AtendimentoService {
         atendimento.cancelar();
         Atendimento salvo = atendimentoRepository.save(atendimento);
         return AtendimentoResponse.from(salvo);
+    }
+
+    @Transactional
+    public AtendimentoResponse atualizarAnotacoesTecnicas(Long id, AtualizarAnotacoesTecnicasRequest request) {
+        Long usuarioId = authenticatedUserProvider.getCurrentUserId();
+        Atendimento atendimento = domainOwnershipGuard.requireOwned(
+                atendimentoRepository.findWithDetalhesByIdAndUsuarioId(id, usuarioId),
+                RESOURCE_NAME);
+        String anotacoes = request != null ? request.anotacoesTecnicas() : null;
+        atendimento.atualizarAnotacoesTecnicas(anotacoes);
+        Atendimento salvo = atendimentoRepository.save(atendimento);
+        return AtendimentoResponse.from(salvo);
+    }
+
+    @Transactional(readOnly = true)
+    public List<HistoricoAtendimentoClienteResponse> listarHistoricoPorCliente(
+            Long clienteId,
+            StatusAtendimento status,
+            Boolean apenasComAnotacoes) {
+        Long usuarioId = authenticatedUserProvider.getCurrentUserId();
+        domainOwnershipGuard.requireOwned(
+                clienteRepository.findByIdAndUsuarioId(clienteId, usuarioId),
+                CLIENTE_RESOURCE_NAME);
+
+        boolean filtrarAnotacoes = Boolean.TRUE.equals(apenasComAnotacoes);
+        List<Atendimento> atendimentos;
+        if (filtrarAnotacoes && status != null) {
+            atendimentos = atendimentoRepository.findHistoricoComAnotacoesWithItensByClienteIdAndUsuarioIdAndStatus(
+                    clienteId, usuarioId, status);
+        } else if (filtrarAnotacoes) {
+            atendimentos = atendimentoRepository.findHistoricoComAnotacoesWithItensByClienteIdAndUsuarioId(
+                    clienteId, usuarioId);
+        } else if (status != null) {
+            atendimentos = atendimentoRepository.findHistoricoWithItensByClienteIdAndUsuarioIdAndStatus(
+                    clienteId, usuarioId, status);
+        } else {
+            atendimentos = atendimentoRepository.findHistoricoWithItensByClienteIdAndUsuarioId(
+                    clienteId, usuarioId);
+        }
+
+        return atendimentos.stream()
+                .map(HistoricoAtendimentoClienteResponse::from)
+                .toList();
     }
 
     private static void validarFiltrosPeriodo(LocalDate data, LocalDate inicio, LocalDate fim) {

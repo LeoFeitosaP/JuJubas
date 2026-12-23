@@ -2,6 +2,7 @@ package com.br.lfp.jujubas.agenda.controller;
 
 import com.br.lfp.jujubas.agenda.dto.AtendimentoRequest;
 import com.br.lfp.jujubas.agenda.dto.AtendimentoResponse;
+import com.br.lfp.jujubas.agenda.dto.AtualizarAnotacoesTecnicasRequest;
 import com.br.lfp.jujubas.agenda.dto.ConcluirAtendimentoRequest;
 import com.br.lfp.jujubas.agenda.service.AtendimentoService;
 import com.br.lfp.jujubas.auth.dto.ApiErrorResponse;
@@ -110,7 +111,8 @@ public class AtendimentoController {
     @Operation(
             summary = "Concluir atendimento agendado pertencente à cabeleireira autenticada",
             description = "Transita o status de AGENDADO para CONCLUIDO preservando integralmente itens, precoPraticado e valorTotal. "
-                    + "Aceita opcionalmente anotacoesTecnicas no corpo (compatível com o card [S3-04]).")
+                    + "Aceita opcionalmente anotacoesTecnicas no corpo (compatível com o card [S3-04]): quando omitido ou null, "
+                    + "eventuais anotações técnicas pré-existentes são preservadas; textos vazios ou apenas espaços limpam o campo.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Atendimento concluído com sucesso (status CONCLUIDO)"),
             @ApiResponse(responseCode = "400", description = "Identificador inválido ou JSON malformado",
@@ -148,5 +150,29 @@ public class AtendimentoController {
             @Parameter(description = "Identificador numérico do atendimento")
             @PathVariable Long id) {
         return ResponseEntity.ok(atendimentoService.cancelar(id));
+    }
+
+    @PatchMapping("/{id}/anotacoes-tecnicas")
+    @Operation(
+            summary = "Registrar, atualizar ou limpar anotações técnicas de um atendimento",
+            description = "Registra, edita ou limpa (null, string vazia ou apenas espaços) o campo anotacoesTecnicas "
+                    + "(texto livre longo) de um atendimento pertencente à cabeleireira autenticada em qualquer status, "
+                    + "preservando integralmente status, dataHora, cliente, itens, precoPraticado e valorTotal.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Atendimento atualizado com as anotações técnicas persistidas"),
+            @ApiResponse(responseCode = "400", description = "Identificador inválido, corpo ausente ou JSON malformado",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Atendimento inexistente ou de outra cabeleireira",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "415", description = "Tipo de mídia não suportado (utilize application/json)",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    public ResponseEntity<AtendimentoResponse> atualizarAnotacoesTecnicas(
+            @Parameter(description = "Identificador numérico do atendimento")
+            @PathVariable Long id,
+            @Valid @RequestBody AtualizarAnotacoesTecnicasRequest request) {
+        return ResponseEntity.ok(atendimentoService.atualizarAnotacoesTecnicas(id, request));
     }
 }

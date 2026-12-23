@@ -130,17 +130,27 @@ public class Atendimento {
     }
 
     /**
+     * Registra, atualiza ou limpa as anotações técnicas (ficha técnica) do atendimento,
+     * normalizando textos em branco ou nulos para {@code null}. Permitido em qualquer
+     * situação ({@code AGENDADO}, {@code CONCLUIDO} ou {@code CANCELADO}), preservando
+     * integralmente status, data/hora, cliente, itens, preços praticados e valor total.
+     */
+    public void atualizarAnotacoesTecnicas(String anotacoesTecnicas) {
+        this.anotacoesTecnicas = normalizarAnotacoesTecnicas(anotacoesTecnicas);
+    }
+
+    /**
      * Transita o atendimento de {@code AGENDADO} para {@code CONCLUIDO}, registrando
-     * opcionalmente as anotações técnicas normalizadas (texto em branco/nulo vira {@code null}).
+     * ou atualizando opcionalmente as anotações técnicas normalizadas. Quando o valor
+     * informado é {@code null} (omitido na conclusão), eventuais anotações técnicas
+     * pré-existentes são preservadas; textos vazios ou apenas espaços limpam o campo.
      * Preserva integralmente data/hora, cliente, itens, preços praticados e valor total.
      */
     public void concluir(String anotacoesTecnicas) {
         validarTransicaoPara(StatusAtendimento.CONCLUIDO);
         this.status = StatusAtendimento.CONCLUIDO;
-        if (anotacoesTecnicas != null && !anotacoesTecnicas.isBlank()) {
-            this.anotacoesTecnicas = anotacoesTecnicas.trim();
-        } else {
-            this.anotacoesTecnicas = null;
+        if (anotacoesTecnicas != null) {
+            this.anotacoesTecnicas = normalizarAnotacoesTecnicas(anotacoesTecnicas);
         }
     }
 
@@ -151,6 +161,13 @@ public class Atendimento {
     public void cancelar() {
         validarTransicaoPara(StatusAtendimento.CANCELADO);
         this.status = StatusAtendimento.CANCELADO;
+    }
+
+    private static String normalizarAnotacoesTecnicas(String anotacoesTecnicas) {
+        if (anotacoesTecnicas != null && !anotacoesTecnicas.isBlank()) {
+            return anotacoesTecnicas.trim();
+        }
+        return null;
     }
 
     private void validarTransicaoPara(StatusAtendimento destino) {
