@@ -2,7 +2,10 @@ package com.br.lfp.jujubas.agenda.repository;
 
 import com.br.lfp.jujubas.agenda.entity.Atendimento;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,4 +21,41 @@ public interface AtendimentoRepository extends JpaRepository<Atendimento, Long> 
     boolean existsByIdAndUsuarioId(Long id, Long usuarioId);
 
     void deleteByIdAndUsuarioId(Long id, Long usuarioId);
+
+    @Query("""
+            SELECT a FROM Atendimento a
+            JOIN FETCH a.cliente
+            LEFT JOIN FETCH a.itens i
+            LEFT JOIN FETCH i.servico
+            WHERE a.usuario.id = :usuarioId
+            ORDER BY a.dataHora ASC, a.id ASC
+            """)
+    List<Atendimento> findAllWithDetalhesByUsuarioIdOrderByDataHoraAsc(@Param("usuarioId") Long usuarioId);
+
+    @Query("""
+            SELECT a FROM Atendimento a
+            JOIN FETCH a.cliente
+            LEFT JOIN FETCH a.itens i
+            LEFT JOIN FETCH i.servico
+            WHERE a.usuario.id = :usuarioId
+              AND a.dataHora >= :inicioInclusivo
+              AND a.dataHora < :fimExclusivo
+            ORDER BY a.dataHora ASC, a.id ASC
+            """)
+    List<Atendimento> findAllWithDetalhesByUsuarioIdAndPeriodoOrderByDataHoraAsc(
+            @Param("usuarioId") Long usuarioId,
+            @Param("inicioInclusivo") LocalDateTime inicioInclusivo,
+            @Param("fimExclusivo") LocalDateTime fimExclusivo);
+
+    @Query("""
+            SELECT a FROM Atendimento a
+            JOIN FETCH a.cliente
+            LEFT JOIN FETCH a.itens i
+            LEFT JOIN FETCH i.servico
+            WHERE a.id = :id
+              AND a.usuario.id = :usuarioId
+            """)
+    Optional<Atendimento> findWithDetalhesByIdAndUsuarioId(
+            @Param("id") Long id,
+            @Param("usuarioId") Long usuarioId);
 }
