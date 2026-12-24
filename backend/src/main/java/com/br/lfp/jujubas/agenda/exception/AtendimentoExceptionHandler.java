@@ -2,6 +2,7 @@ package com.br.lfp.jujubas.agenda.exception;
 
 import com.br.lfp.jujubas.agenda.controller.AtendimentoController;
 import com.br.lfp.jujubas.agenda.controller.ClienteHistoricoController;
+import com.br.lfp.jujubas.agenda.controller.RetornoPendenteController;
 import com.br.lfp.jujubas.auth.dto.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.Ordered;
@@ -15,7 +16,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 /**
  * Tratamento específico de erros de filtro e parâmetros de rota/query no módulo de agenda.
  */
-@RestControllerAdvice(assignableTypes = { AtendimentoController.class, ClienteHistoricoController.class })
+@RestControllerAdvice(assignableTypes = {
+        AtendimentoController.class,
+        ClienteHistoricoController.class,
+        RetornoPendenteController.class
+})
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class AtendimentoExceptionHandler {
 

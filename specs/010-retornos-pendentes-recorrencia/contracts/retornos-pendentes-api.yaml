@@ -1,0 +1,185 @@
+openapi: 3.1.0
+info:
+  title: Software da Juju — Retornos Pendentes API
+  version: 1.0.0
+  description: >
+    Contrato OpenAPI do card [S4-01] para consulta de Retornos Pendentes
+    (Alertas de Recorrência) com isolamento estrito por cabeleireira autenticada.
+
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local de desenvolvimento
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Retornos Pendentes
+    description: Alertas passivos de recorrência para o Dashboard inicial
+
+paths:
+  /retornos-pendentes:
+    get:
+      tags:
+        - Retornos Pendentes
+      summary: Listar clientes com retorno pendente da cabeleireira autenticada
+      description: >
+        Retorna no máximo um alerta por cliente ativa cujo último atendimento
+        CONCLUIDO de um serviço com diasRecorrencia > 0 atingiu ou ultrapassou o
+        prazo de retorno (dataUltimoAtendimento + diasRecorrencia <= hoje) e que
+        ainda não possua agendamento futuro (status AGENDADO com dataHora >= início de hoje).
+        Resultados ordenados do retorno mais atrasado para o mais recente.
+      operationId: listarRetornosPendentes
+      responses:
+        '200':
+          description: Lista ordenada de retornos pendentes (ou lista vazia [] quando não houver pendências)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RetornoPendenteResponse'
+              examples:
+                listaPopulada:
+                  summary: Clientes com retorno atrasado e vencendo hoje
+                  value:
+                    - clienteId: 12
+                      nome: Mariana Oliveira
+                      telefone: '(11) 99999-1234'
+                      servicoId: 4
+                      categoria: Coloração
+                      nomeVariacao: Retoque de Raiz
+                      diasRecorrencia: 30
+                      dataUltimoAtendimento: '2026-11-10'
+                      dataPrevistaRetorno: '2026-12-10'
+                      diasEmAtraso: 14
+                    - clienteId: 19
+                      nome: Ana Beatriz Souza
+                      telefone: '11988887777'
+                      servicoId: 7
+                      categoria: Corte
+                      nomeVariacao: Corte Feminino
+                      diasRecorrencia: 45
+                      dataUltimoAtendimento: '2026-11-09'
+                      dataPrevistaRetorno: '2026-12-24'
+                      diasEmAtraso: 0
+                listaVazia:
+                  summary: Nenhuma cliente com retorno pendente
+                  value: []
+        '401':
+          description: Token JWT ausente, inválido, adulterado ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-24T10:30:00Z'
+                status: 401
+                error: Unauthorized
+                message: Autenticação necessária ou token inválido/expirado.
+                path: /retornos-pendentes
+        '403':
+          description: Acesso negado para o contexto autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-24T10:30:00Z'
+                status: 403
+                error: Forbidden
+                message: Acesso negado ao recurso solicitado.
+                path: /retornos-pendentes
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RetornoPendenteResponse:
+      type: object
+      required:
+        - clienteId
+        - nome
+        - telefone
+        - servicoId
+        - categoria
+        - nomeVariacao
+        - diasRecorrencia
+        - dataUltimoAtendimento
+        - dataPrevistaRetorno
+        - diasEmAtraso
+      properties:
+        clienteId:
+          type: integer
+          format: int64
+          description: Identificador único da cliente ativa
+          example: 12
+        nome:
+          type: string
+          description: Nome completo da cliente
+          example: Mariana Oliveira
+        telefone:
+          type: string
+          description: Telefone cadastrado da cliente (para montagem de wa.me no frontend)
+          example: '(11) 99999-1234'
+        servicoId:
+          type: integer
+          format: int64
+          description: Identificador do serviço de referência mais urgente
+          example: 4
+        categoria:
+          type: string
+          description: Categoria do serviço de referência
+          example: Coloração
+        nomeVariacao:
+          type: string
+          description: Nome ou variação do serviço de referência
+          example: Retoque de Raiz
+        diasRecorrencia:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Prazo de recorrência em dias configurado no serviço
+          example: 30
+        dataUltimoAtendimento:
+          type: string
+          format: date
+          description: Data do último atendimento CONCLUIDO do serviço de referência
+          example: '2026-11-10'
+        dataPrevistaRetorno:
+          type: string
+          format: date
+          description: Data prevista para retorno (dataUltimoAtendimento + diasRecorrencia)
+          example: '2026-12-10'
+        diasEmAtraso:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Quantidade de dias em atraso em relação à data atual (0 quando vence hoje)
+          example: 14
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          format: int32
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string

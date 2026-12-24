@@ -1,0 +1,349 @@
+openapi: 3.1.0
+info:
+  title: Software da Juju — API de Despesas (Financeiro)
+  version: 1.0.0
+  description: |
+    Contrato REST do card [S4-03] para gerenciamento completo de despesas operacionais
+    do salão com isolamento estrito por cabeleireira autenticada via JWT.
+    Todos os valores monetários utilizam precisão decimal exata (NUMERIC(10,2) / BigDecimal).
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local de desenvolvimento
+tags:
+  - name: Despesas (Financeiro)
+    description: CRUD e filtragem de despesas do salão com isolamento por cabeleireira
+security:
+  - bearerAuth: []
+paths:
+  /despesas:
+    post:
+      tags:
+        - Despesas (Financeiro)
+      summary: Cadastrar nova despesa operacional para a cabeleireira autenticada
+      description: |
+        Cria uma despesa vinculada automaticamente à cabeleireira autenticada extraída do token JWT.
+        Qualquer identificador de usuário enviado no payload ou na query string é ignorado.
+      operationId: criarDespesa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DespesaRequest'
+            examples:
+              compraProdutos:
+                summary: Compra de produtos capilares
+                value:
+                  descricao: Compra de oxidante e descolorante profissional
+                  valor: 245.90
+                  data: '2026-12-20'
+                  categoria: Produtos
+      responses:
+        '201':
+          description: Despesa criada com sucesso
+          headers:
+            Location:
+              description: URI do recurso criado
+              schema:
+                type: string
+                example: /despesas/42
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DespesaResponse'
+        '400':
+          description: Dados inválidos, precisão monetária inválida ou JSON malformado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token JWT ausente, malformado, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    get:
+      tags:
+        - Despesas (Financeiro)
+      summary: Listar despesas da cabeleireira autenticada com filtros opcionais
+      description: |
+        Retorna exclusivamente as despesas pertencentes à cabeleireira autenticada,
+        ordenadas pela data de forma decrescente (e pelo maior identificador em caso de empate).
+        Permite filtrar opcionalmente por período inclusivo (`inicio` e/ou `fim`) e/ou `categoria`
+        (case-insensitive, ignorando espaços externos).
+      operationId: listarDespesas
+      parameters:
+        - name: inicio
+          in: query
+          required: false
+          description: Data inicial inclusiva do período (formato ISO-8601 yyyy-MM-dd)
+          schema:
+            type: string
+            format: date
+            example: '2026-12-01'
+        - name: fim
+          in: query
+          required: false
+          description: Data final inclusiva do período (formato ISO-8601 yyyy-MM-dd)
+          schema:
+            type: string
+            format: date
+            example: '2026-12-31'
+        - name: categoria
+          in: query
+          required: false
+          description: Filtro opcional por categoria (comparação exata case-insensitive após trim)
+          schema:
+            type: string
+            maxLength: 100
+            example: Produtos
+      responses:
+        '200':
+          description: Lista de despesas da cabeleireira autenticada (pode ser vazia)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DespesaResponse'
+        '400':
+          description: Filtro inválido (data inicial posterior à data final ou formato de data inválido)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token JWT ausente, malformado, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+  /despesas/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador numérico da despesa
+        schema:
+          type: integer
+          format: int64
+          example: 42
+    get:
+      tags:
+        - Despesas (Financeiro)
+      summary: Detalhar despesa por identificador
+      description: |
+        Retorna os dados da despesa apenas se ela pertencer à cabeleireira autenticada.
+        IDs inexistentes ou pertencentes a outra profissional retornam 404 Not Found uniforme.
+      operationId: buscarDespesaPorId
+      responses:
+        '200':
+          description: Dados completos da despesa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DespesaResponse'
+        '400':
+          description: Identificador inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token JWT ausente, malformado, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Despesa inexistente ou pertencente a outra cabeleireira
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    put:
+      tags:
+        - Despesas (Financeiro)
+      summary: Atualizar despesa existente da cabeleireira autenticada
+      description: |
+        Atualiza descrição, valor, data e categoria da despesa após confirmar posse exclusiva.
+        Preserva o vínculo original à cabeleireira proprietária.
+      operationId: atualizarDespesa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DespesaRequest'
+            examples:
+              ajusteValor:
+                summary: Correção de valor e categoria
+                value:
+                  descricao: Compra de oxidante e descolorante profissional (nota corrigida)
+                  valor: 260.00
+                  data: '2026-12-20'
+                  categoria: Produtos
+      responses:
+        '200':
+          description: Despesa atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DespesaResponse'
+        '400':
+          description: Dados inválidos, identificador inválido ou JSON malformado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token JWT ausente, malformado, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Despesa inexistente ou pertencente a outra cabeleireira
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    delete:
+      tags:
+        - Despesas (Financeiro)
+      summary: Excluir definitivamente uma despesa da cabeleireira autenticada
+      description: |
+        Remove a despesa do banco após validar posse exclusiva.
+        Despesas excluídas deixam de aparecer nas listagens e não abatem o saldo líquido
+        de futuros fechamentos financeiros ([S4-04]).
+      operationId: excluirDespesa
+      responses:
+        '204':
+          description: Despesa excluída com sucesso
+        '400':
+          description: Identificador inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Token JWT ausente, malformado, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Despesa inexistente ou pertencente a outra cabeleireira
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    DespesaRequest:
+      type: object
+      required:
+        - descricao
+        - valor
+        - data
+        - categoria
+      properties:
+        descricao:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Descrição obrigatória da despesa operacional (espaços externos removidos ao persistir)
+          example: Conta de energia elétrica do salão
+        valor:
+          type: number
+          minimum: 0.01
+          maximum: 99999999.99
+          multipleOf: 0.01
+          description: Valor monetário estritamente positivo com até 8 dígitos inteiros e 2 casas decimais
+          example: 312.45
+        data:
+          type: string
+          format: date
+          description: Data calendário da despesa no formato ISO-8601 (yyyy-MM-dd)
+          example: '2026-12-18'
+        categoria:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Categoria obrigatória em texto livre estruturado (espaços externos removidos ao persistir)
+          example: Energia
+    DespesaResponse:
+      type: object
+      required:
+        - id
+        - descricao
+        - valor
+        - data
+        - categoria
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        descricao:
+          type: string
+          example: Conta de energia elétrica do salão
+        valor:
+          type: number
+          format: double
+          description: Valor decimal exato com duas casas decimais (serializado a partir de BigDecimal)
+          example: 312.45
+        data:
+          type: string
+          format: date
+          example: '2026-12-18'
+        categoria:
+          type: string
+          example: Energia
+    FieldValidationError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          example: valor
+        message:
+          type: string
+          example: Valor da despesa deve ser maior que zero.
+    ApiErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-12-24T11:10:00Z'
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+          example: Dados de entrada inválidos.
+        path:
+          type: string
+          example: /despesas
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldValidationError'

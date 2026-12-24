@@ -115,4 +115,53 @@ public interface AtendimentoRepository extends JpaRepository<Atendimento, Long> 
             @Param("clienteId") Long clienteId,
             @Param("usuarioId") Long usuarioId,
             @Param("status") StatusAtendimento status);
+
+    @Query("""
+            SELECT new com.br.lfp.jujubas.agenda.repository.RetornoPendenteCandidato(
+                c.id, c.nome, c.telefone,
+                s.id, s.categoria, s.nomeVariacao, s.diasRecorrencia,
+                a.id, a.dataHora
+            )
+            FROM Atendimento a
+            JOIN a.cliente c
+            JOIN a.itens i
+            JOIN i.servico s
+            WHERE a.usuario.id = :usuarioId
+              AND c.usuario.id = :usuarioId
+              AND c.ativo = true
+              AND s.usuario.id = :usuarioId
+              AND a.status = :statusConcluido
+              AND s.diasRecorrencia IS NOT NULL
+              AND s.diasRecorrencia > 0
+              AND NOT EXISTS (
+                  SELECT 1 FROM Atendimento futuro
+                  WHERE futuro.usuario.id = :usuarioId
+                    AND futuro.cliente.id = c.id
+                    AND futuro.status = :statusAgendado
+                    AND futuro.dataHora >= :inicioDeHoje
+              )
+            ORDER BY a.dataHora DESC, a.id DESC
+            """)
+    List<RetornoPendenteCandidato> findCandidatosRetornoPendente(
+            @Param("usuarioId") Long usuarioId,
+            @Param("statusConcluido") StatusAtendimento statusConcluido,
+            @Param("statusAgendado") StatusAtendimento statusAgendado,
+            @Param("inicioDeHoje") LocalDateTime inicioDeHoje);
+
+    @Query("""
+            SELECT new com.br.lfp.jujubas.agenda.repository.FaturamentoConcluidoResumo(
+                COUNT(a),
+                SUM(a.valorTotal)
+            )
+            FROM Atendimento a
+            WHERE a.usuario.id = :usuarioId
+              AND a.status = :statusConcluido
+              AND a.dataHora >= :inicioInclusivo
+              AND a.dataHora < :fimExclusivo
+            """)
+    FaturamentoConcluidoResumo summarizeConcluidosByUsuarioIdAndPeriodo(
+            @Param("usuarioId") Long usuarioId,
+            @Param("statusConcluido") StatusAtendimento statusConcluido,
+            @Param("inicioInclusivo") LocalDateTime inicioInclusivo,
+            @Param("fimExclusivo") LocalDateTime fimExclusivo);
 }

@@ -1,0 +1,229 @@
+openapi: 3.1.0
+info:
+  title: Software da Juju — API de Resumo Financeiro (60/40)
+  version: 1.0.0
+  description: |
+    Contrato REST do card [S4-04] para consulta consolidada do resumo financeiro
+    por período (faturamento bruto de atendimentos CONCLUIDO, divisão 60% salão /
+    40% profissional, total de despesas e saldo líquido) com isolamento estrito
+    por cabeleireira autenticada via JWT. Todos os cálculos monetários utilizam
+    BigDecimal com escala de 2 casas decimais e RoundingMode.HALF_UP.
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local de desenvolvimento
+tags:
+  - name: Financeiro — Resumo
+    description: Fechamento financeiro consolidado por período (60% salão / 40% profissional)
+security:
+  - bearerAuth: []
+paths:
+  /financeiro/resumo:
+    get:
+      tags:
+        - Financeiro — Resumo
+      summary: Consultar resumo financeiro consolidado da cabeleireira autenticada
+      description: |
+        Retorna o consolidado financeiro estritamente da cabeleireira autenticada
+        extraída do token JWT para o período informado (limites inclusivos).
+        Quando `dataInicio` e `dataFim` são ambos omitidos, utiliza automaticamente
+        o mês civil corrente (primeiro ao último dia do mês atual).
+        Informar apenas uma das duas datas ou `dataInicio > dataFim` retorna HTTP 400.
+        Qualquer parâmetro externo de identificação de usuária é ignorado.
+      operationId: consultarResumoFinanceiro
+      parameters:
+        - name: dataInicio
+          in: query
+          required: false
+          description: Data inicial inclusiva do período (formato ISO-8601 yyyy-MM-dd). Deve ser informada em conjunto com `dataFim` ou ambas omitidas.
+          schema:
+            type: string
+            format: date
+            example: '2026-12-01'
+        - name: dataFim
+          in: query
+          required: false
+          description: Data final inclusiva do período (formato ISO-8601 yyyy-MM-dd). Deve ser informada em conjunto com `dataInicio` ou ambas omitidas.
+          schema:
+            type: string
+            format: date
+            example: '2026-12-31'
+      responses:
+        '200':
+          description: Resumo financeiro consolidado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumoFinanceiroResponse'
+              examples:
+                movimentacaoCompleta:
+                  summary: Período com atendimentos concluídos e despesas
+                  value:
+                    dataInicio: '2026-12-01'
+                    dataFim: '2026-12-31'
+                    quantidadeAtendimentosConcluidos: 4
+                    faturamentoBruto: 1000.00
+                    valorSalao: 600.00
+                    valorProfissional: 400.00
+                    totalDespesas: 180.50
+                    saldoLiquido: 419.50
+                periodoVazio:
+                  summary: Período sem movimentação (valores zerados sem null)
+                  value:
+                    dataInicio: '2020-01-01'
+                    dataFim: '2020-01-31'
+                    quantidadeAtendimentosConcluidos: 0
+                    faturamentoBruto: 0.00
+                    valorSalao: 0.00
+                    valorProfissional: 0.00
+                    totalDespesas: 0.00
+                    saldoLiquido: 0.00
+                saldoNegativo:
+                  summary: Despesas superiores à parcela de 60% do salão
+                  value:
+                    dataInicio: '2026-11-01'
+                    dataFim: '2026-11-30'
+                    quantidadeAtendimentosConcluidos: 2
+                    faturamentoBruto: 500.00
+                    valorSalao: 300.00
+                    valorProfissional: 200.00
+                    totalDespesas: 420.00
+                    saldoLiquido: -120.00
+        '400':
+          description: Intervalo inválido (`dataInicio > dataFim`), período incompleto ou formato de data inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              examples:
+                intervaloInvertido:
+                  summary: dataInicio posterior a dataFim
+                  value:
+                    timestamp: '2026-12-24T14:30:00Z'
+                    status: 400
+                    error: Bad Request
+                    message: Data inicial não pode ser posterior à data final.
+                    path: /financeiro/resumo
+                    fieldErrors: []
+                periodoIncompleto:
+                  summary: Apenas uma das datas informada
+                  value:
+                    timestamp: '2026-12-24T14:30:00Z'
+                    status: 400
+                    error: Bad Request
+                    message: Informe ambos os parâmetros 'dataInicio' e 'dataFim' para filtrar por período.
+                    path: /financeiro/resumo
+                    fieldErrors: []
+                dataMalformada:
+                  summary: Formato de data inválido
+                  value:
+                    timestamp: '2026-12-24T14:30:00Z'
+                    status: 400
+                    error: Bad Request
+                    message: 'Parâmetro inválido: dataInicio.'
+                    path: /financeiro/resumo
+                    fieldErrors: []
+        '401':
+          description: Token JWT ausente, malformado, inválido ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '403':
+          description: Acesso negado pelo filtro de segurança
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ResumoFinanceiroResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - dataInicio
+        - dataFim
+        - quantidadeAtendimentosConcluidos
+        - faturamentoBruto
+        - valorSalao
+        - valorProfissional
+        - totalDespesas
+        - saldoLiquido
+      properties:
+        dataInicio:
+          type: string
+          format: date
+          description: Data inicial efetiva do período consultado
+          example: '2026-12-01'
+        dataFim:
+          type: string
+          format: date
+          description: Data final efetiva do período consultado
+          example: '2026-12-31'
+        quantidadeAtendimentosConcluidos:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Quantidade de atendimentos da cabeleireira com status CONCLUIDO no período
+          example: 4
+        faturamentoBruto:
+          type: number
+          format: decimal
+          description: Soma de valorTotal dos atendimentos CONCLUIDO no período (escala 2, 0.00 se vazio)
+          example: 1000.00
+        valorSalao:
+          type: number
+          format: decimal
+          description: Parcela do salão equivalente a 60% do faturamento bruto (HALF_UP, escala 2)
+          example: 600.00
+        valorProfissional:
+          type: number
+          format: decimal
+          description: Parcela da profissional equivalente a 40% do faturamento bruto (HALF_UP, escala 2)
+          example: 400.00
+        totalDespesas:
+          type: number
+          format: decimal
+          description: Soma do valor das despesas vigentes da cabeleireira no período (escala 2, 0.00 se vazio)
+          example: 180.50
+        saldoLiquido:
+          type: number
+          format: decimal
+          description: Saldo líquido calculado como valorSalao (60%) menos totalDespesas (HALF_UP, escala 2; pode ser negativo)
+          example: 419.50
+    ApiErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+        path:
+          type: string
+          example: /financeiro/resumo
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
