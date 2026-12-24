@@ -147,4 +147,21 @@ public interface AtendimentoRepository extends JpaRepository<Atendimento, Long> 
             @Param("statusConcluido") StatusAtendimento statusConcluido,
             @Param("statusAgendado") StatusAtendimento statusAgendado,
             @Param("inicioDeHoje") LocalDateTime inicioDeHoje);
+
+    @Query("""
+            SELECT new com.br.lfp.jujubas.agenda.repository.FaturamentoConcluidoResumo(
+                COUNT(a),
+                SUM(a.valorTotal)
+            )
+            FROM Atendimento a
+            WHERE a.usuario.id = :usuarioId
+              AND a.status = :statusConcluido
+              AND a.dataHora >= :inicioInclusivo
+              AND a.dataHora < :fimExclusivo
+            """)
+    FaturamentoConcluidoResumo summarizeConcluidosByUsuarioIdAndPeriodo(
+            @Param("usuarioId") Long usuarioId,
+            @Param("statusConcluido") StatusAtendimento statusConcluido,
+            @Param("inicioInclusivo") LocalDateTime inicioInclusivo,
+            @Param("fimExclusivo") LocalDateTime fimExclusivo);
 }

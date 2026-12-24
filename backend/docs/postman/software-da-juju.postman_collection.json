@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "8e11c5f0-8a4e-4d5e-a10d-9d4f7b122026",
-    "name": "Software da Juju — API Completa (Auth, Clientes, Catálogo, Agenda, Ficha Técnica, Retornos Pendentes, Aniversariantes e Despesas)",
-    "description": "Coleção Postman Collection v2.1 (compatível com Postman e Insomnia) cobrindo os 27 endpoints das Semanas 2, 3 e 4 (Auth, Clientes, Catálogo de Serviços, Agenda/Atendimentos com Preço Praticado, Transições de Status, Ficha Técnica/Histórico da Cliente, Retornos Pendentes, Aniversariantes do Dia e da Semana, Despesas do Salão (Financeiro) e Isolamento Multi-tenant entre Cabeleireira A e B). Todas as variáveis, headers e payloads já estão pré-configurados com dados sintéticos locais e geração automática de e-mails únicos: basta executar as requisições em ordem, sem editar body ou header.",
+    "name": "Software da Juju — API Completa (Auth, Clientes, Catálogo, Agenda, Ficha Técnica, Retornos Pendentes, Aniversariantes, Despesas e Resumo Financeiro 60/40)",
+    "description": "Coleção Postman Collection v2.1 (compatível com Postman e Insomnia) cobrindo os 28 endpoints das Semanas 2, 3 e 4 (Auth, Clientes, Catálogo de Serviços, Agenda/Atendimentos com Preço Praticado, Transições de Status, Ficha Técnica/Histórico da Cliente, Retornos Pendentes, Aniversariantes do Dia e da Semana, Despesas do Salão (Financeiro), Resumo Financeiro (60/40) e Isolamento Multi-tenant entre Cabeleireira A e B). Todas as variáveis, headers e payloads já estão pré-configurados com dados sintéticos locais e geração automática de e-mails únicos: basta executar as requisições em ordem, sem editar body ou header.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -6966,6 +6966,436 @@
               "path": [
                 "despesas",
                 "{{despesaId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Resumo Financeiro (60/40)",
+      "description": "Testes manuais do card [S4-04] — GET /financeiro/resumo (faturamento bruto de atendimentos CONCLUIDO, divisão 60% salão / 40% profissional, total de despesas, saldo líquido e isolamento por cabeleireira). Reutiliza {{baseUrl}}, {{token}} e {{tokenB}} sem credenciais hardcoded.",
+      "item": [
+        {
+          "name": "11.1 Consultar resumo financeiro com período válido — GET /financeiro/resumo (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test('Retorna todos os componentes do resumo 60/40 sem campos nulos', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.dataInicio).to.eql('2026-12-01');",
+                  "    pm.expect(body.dataFim).to.eql('2026-12-31');",
+                  "    pm.expect(body.quantidadeAtendimentosConcluidos).to.be.a('number');",
+                  "    ['faturamentoBruto', 'valorSalao', 'valorProfissional', 'totalDespesas', 'saldoLiquido'].forEach(function (k) {",
+                  "        pm.expect(body[k]).to.be.a('number');",
+                  "    });",
+                  "    pm.expect(Number((body.valorSalao + body.valorProfissional).toFixed(2))).to.eql(Number(body.faturamentoBruto.toFixed(2)));",
+                  "    pm.expect(Number((body.valorSalao - body.totalDespesas).toFixed(2))).to.eql(Number(body.saldoLiquido.toFixed(2)));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/financeiro/resumo?dataInicio=2026-12-01&dataFim=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "financeiro",
+                "resumo"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "dataFim",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.2 Consultar resumo financeiro sem parâmetros (mês corrente) — GET /financeiro/resumo (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test('Retorna intervalo efetivo do mês corrente', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.dataInicio).to.match(/^\\d{4}-\\d{2}-01$/);",
+                  "    pm.expect(body.dataFim).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "    pm.expect(body.dataInicio <= body.dataFim).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/financeiro/resumo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "financeiro",
+                "resumo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.3 Consultar resumo financeiro em período sem movimentação — GET /financeiro/resumo (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test('Retorna zeros sem campos nulos', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.quantidadeAtendimentosConcluidos).to.eql(0);",
+                  "    pm.expect(body.faturamentoBruto).to.eql(0);",
+                  "    pm.expect(body.valorSalao).to.eql(0);",
+                  "    pm.expect(body.valorProfissional).to.eql(0);",
+                  "    pm.expect(body.totalDespesas).to.eql(0);",
+                  "    pm.expect(body.saldoLiquido).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/financeiro/resumo?dataInicio=2020-01-01&dataFim=2020-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "financeiro",
+                "resumo"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "2020-01-01"
+                },
+                {
+                  "key": "dataFim",
+                  "value": "2020-01-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.4 Isolamento de domínio Cabeleireira B — GET /financeiro/resumo com tokenB (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test('Não expõe usuario nem usuarioId', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.not.have.property('usuario');",
+                  "    pm.expect(body).to.not.have.property('usuarioId');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/financeiro/resumo?dataInicio=2026-12-01&dataFim=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "financeiro",
+                "resumo"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "dataFim",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.5 Rejeitar intervalo invertido (dataInicio > dataFim) — GET /financeiro/resumo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 400 Bad Request para intervalo invertido', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/financeiro/resumo?dataInicio=2026-12-31&dataFim=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "financeiro",
+                "resumo"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "dataFim",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.6 Rejeitar período incompleto (apenas dataInicio) — GET /financeiro/resumo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 400 Bad Request para período incompleto', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/financeiro/resumo?dataInicio=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "financeiro",
+                "resumo"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.7 Rejeitar data malformada — GET /financeiro/resumo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 400 Bad Request para data malformada', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/financeiro/resumo?dataInicio=data-invalida&dataFim=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "financeiro",
+                "resumo"
+              ],
+              "query": [
+                {
+                  "key": "dataInicio",
+                  "value": "data-invalida"
+                },
+                {
+                  "key": "dataFim",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11.8 Bloquear acesso sem token JWT — GET /financeiro/resumo (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 401 Unauthorized sem token', function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/financeiro/resumo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "financeiro",
+                "resumo"
               ]
             }
           }

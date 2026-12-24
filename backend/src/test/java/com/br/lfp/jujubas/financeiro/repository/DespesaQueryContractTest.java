@@ -38,17 +38,22 @@ class DespesaQueryContractTest {
                 .filter(m -> m.isAnnotationPresent(Query.class))
                 .toList();
 
-        assertEquals(8, queryMethods.size(), "DespesaRepository deve declarar exatamente 8 métodos @Query");
+        assertEquals(9, queryMethods.size(), "DespesaRepository deve declarar exatamente 9 métodos @Query (8 listagens + 1 agregação)");
 
+        long listingQueries = 0;
         for (Method method : queryMethods) {
             String jpql = normalizeQuery(method);
             assertTrue(jpql.contains("d.usuario.id = :usuarioId"),
                     method.getName() + " deve filtrar explicitamente por d.usuario.id = :usuarioId");
-            assertTrue(jpql.contains("ORDER BY d.data DESC, d.id DESC"),
-                    method.getName() + " deve ordenar por d.data DESC, d.id DESC");
+            if (method.getName().startsWith("findAll")) {
+                listingQueries++;
+                assertTrue(jpql.contains("ORDER BY d.data DESC, d.id DESC"),
+                        method.getName() + " deve ordenar por d.data DESC, d.id DESC");
+            }
             assertFalse(jpql.toUpperCase().contains("IS NULL"),
                     method.getName() + " não deve usar parâmetros opcionais IS NULL (incompatibilidade de tipagem no PostgreSQL)");
         }
+        assertEquals(8L, listingQueries, "DespesaRepository deve manter exatamente 8 listagens findAll*");
     }
 
     @Test

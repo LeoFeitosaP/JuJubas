@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -108,4 +109,16 @@ public interface DespesaRepository extends JpaRepository<Despesa, Long> {
             @Param("inicio") LocalDate inicio,
             @Param("fim") LocalDate fim,
             @Param("categoria") String categoria);
+
+    @Query("""
+            SELECT SUM(d.valor)
+            FROM Despesa d
+            WHERE d.usuario.id = :usuarioId
+              AND d.data >= :inicio
+              AND d.data <= :fim
+            """)
+    BigDecimal sumValorByUsuarioIdAndPeriodo(
+            @Param("usuarioId") Long usuarioId,
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
 }
