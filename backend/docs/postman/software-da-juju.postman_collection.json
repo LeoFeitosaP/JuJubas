@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "8e11c5f0-8a4e-4d5e-a10d-9d4f7b122026",
-    "name": "Software da Juju — API Completa (Auth, Clientes, Catálogo, Agenda e Ficha Técnica)",
-    "description": "Coleção Postman Collection v2.1 (compatível com Postman e Insomnia) cobrindo todos os 20 endpoints das Semanas 2 e 3 (Auth, Clientes, Catálogo de Serviços, Agenda/Atendimentos com Preço Praticado, Transições de Status, Ficha Técnica/Histórico da Cliente e Isolamento Multi-tenant entre Cabeleireira A e B). Todas as variáveis, headers e payloads já estão pré-configurados com dados sintéticos locais e geração automática de e-mails únicos: basta executar as requisições em ordem, sem editar body ou header.",
+    "name": "Software da Juju — API Completa (Auth, Clientes, Catálogo, Agenda, Ficha Técnica, Retornos Pendentes e Aniversariantes)",
+    "description": "Coleção Postman Collection v2.1 (compatível com Postman e Insomnia) cobrindo os 22 endpoints das Semanas 2, 3 e 4 (Auth, Clientes, Catálogo de Serviços, Agenda/Atendimentos com Preço Praticado, Transições de Status, Ficha Técnica/Histórico da Cliente, Retornos Pendentes, Aniversariantes do Dia e da Semana e Isolamento Multi-tenant entre Cabeleireira A e B). Todas as variáveis, headers e payloads já estão pré-configurados com dados sintéticos locais e geração automática de e-mails únicos: basta executar as requisições em ordem, sem editar body ou header.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -5605,6 +5605,524 @@
                 "clientes",
                 "{{clienteIdB}}",
                 "historico"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Retornos Pendentes (Alertas de Recorrência)",
+      "description": "Validação manual do card [S4-01] (GET /retornos-pendentes): sucesso autenticado com Cabeleireira A, contrato DTO e ordenação decrescente por diasEmAtraso, isolamento de domínio com Cabeleireira B e bloqueio 401 sem token ou com token inválido. Reutiliza as variáveis {{baseUrl}}, {{tokenA}} e {{tokenB}} sem credenciais hardcoded.",
+      "item": [
+        {
+          "name": "8.1 A lista retornos pendentes — GET /retornos-pendentes (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Resposta deve ser um array JSON', function () {",
+                  "    pm.expect(lista).to.be.an('array');",
+                  "});",
+                  "const camposObrigatorios = ['clienteId', 'nome', 'telefone', 'servicoId', 'categoria', 'nomeVariacao', 'diasRecorrencia', 'dataUltimoAtendimento', 'dataPrevistaRetorno', 'diasEmAtraso'];",
+                  "pm.test('Itens possuem contrato DTO completo, sem entidades JPA e ordenados por diasEmAtraso DESC', function () {",
+                  "    const clientesVistos = new Set();",
+                  "    for (let i = 0; i < lista.length; i++) {",
+                  "        const item = lista[i];",
+                  "        camposObrigatorios.forEach(function (campo) {",
+                  "            pm.expect(item).to.have.property(campo);",
+                  "        });",
+                  "        pm.expect(item).to.not.have.property('usuario');",
+                  "        pm.expect(item).to.not.have.property('usuarioId');",
+                  "        pm.expect(item).to.not.have.property('anotacoesTecnicas');",
+                  "        pm.expect(item).to.not.have.property('precoPraticado');",
+                  "        pm.expect(item.diasRecorrencia).to.be.above(0);",
+                  "        pm.expect(item.diasEmAtraso).to.be.at.least(0);",
+                  "        pm.expect(clientesVistos.has(item.clienteId)).to.eql(false);",
+                  "        clientesVistos.add(item.clienteId);",
+                  "        if (i > 0) {",
+                  "            pm.expect(lista[i - 1].diasEmAtraso).to.be.at.least(item.diasEmAtraso);",
+                  "        }",
+                  "    }",
+                  "});",
+                  "pm.variables.set('retornosClienteIdsA', JSON.stringify(lista.map(function (i) { return i.clienteId; })));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/retornos-pendentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retornos-pendentes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "8.2 B lista retornos pendentes (isolamento de domínio) — GET /retornos-pendentes (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const listaB = pm.response.json();",
+                  "pm.test('Resposta deve ser um array JSON', function () {",
+                  "    pm.expect(listaB).to.be.an('array');",
+                  "});",
+                  "const idsARaw = pm.variables.get('retornosClienteIdsA') || '[]';",
+                  "const idsA = JSON.parse(idsARaw);",
+                  "const clienteIdA = Number(pm.collectionVariables.get('clienteId') || pm.environment.get('clienteId') || 0);",
+                  "pm.test('Nenhuma cliente de A aparece nos retornos pendentes de B', function () {",
+                  "    listaB.forEach(function (item) {",
+                  "        pm.expect(idsA).to.not.include(item.clienteId);",
+                  "        if (clienteIdA > 0) {",
+                  "            pm.expect(item.clienteId).to.not.eql(clienteIdA);",
+                  "        }",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/retornos-pendentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retornos-pendentes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "8.3 Sem token — GET /retornos-pendentes (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Retorna 401 Unauthorized sem header Authorization', function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "const err = pm.response.json();",
+                  "pm.test('ApiErrorResponse válido para 401', function () {",
+                  "    pm.expect(err.status).to.eql(401);",
+                  "    pm.expect(err.path).to.eql('/retornos-pendentes');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/retornos-pendentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retornos-pendentes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "8.4 Token inválido — GET /retornos-pendentes (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Retorna 401 Unauthorized com token inválido', function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "const err = pm.response.json();",
+                  "pm.test('ApiErrorResponse válido para 401', function () {",
+                  "    pm.expect(err.status).to.eql(401);",
+                  "    pm.expect(err.path).to.eql('/retornos-pendentes');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token.invalido.s401",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/retornos-pendentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "retornos-pendentes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Aniversariantes (Dia e Semana)",
+      "description": "Validação manual do card [S4-02] (GET /clientes/aniversariantes): visão do dia (DIA), visão da semana (SEMANA), isolamento de domínio com Cabeleireira B, parâmetro periodo inválido (400) e bloqueio sem autenticação (401). Reutiliza as variáveis {{baseUrl}}, {{tokenA}} e {{tokenB}} sem credenciais hardcoded.",
+      "item": [
+        {
+          "name": "9.1 A lista aniversariantes do dia — GET /clientes/aniversariantes?periodo=DIA (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Resposta deve ser um array JSON', function () {",
+                  "    pm.expect(lista).to.be.an('array');",
+                  "});",
+                  "const camposObrigatorios = ['id', 'nome', 'telefone', 'dataNascimento', 'diaAniversario', 'aniversarioHoje'];",
+                  "pm.test('Itens possuem contrato DTO limpo e aniversarioHoje = true na visão DIA', function () {",
+                  "    lista.forEach(function (item) {",
+                  "        camposObrigatorios.forEach(function (campo) {",
+                  "            pm.expect(item).to.have.property(campo);",
+                  "        });",
+                  "        pm.expect(item).to.not.have.property('usuario');",
+                  "        pm.expect(item).to.not.have.property('usuarioId');",
+                  "        pm.expect(item).to.not.have.property('ativo');",
+                  "        pm.expect(item).to.not.have.property('observacoesGerais');",
+                  "        pm.expect(item.aniversarioHoje).to.eql(true);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/aniversariantes?periodo=DIA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "aniversariantes"
+              ],
+              "query": [
+                {
+                  "key": "periodo",
+                  "value": "DIA"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "9.2 A lista aniversariantes da semana — GET /clientes/aniversariantes?periodo=SEMANA (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Resposta deve ser um array JSON', function () {",
+                  "    pm.expect(lista).to.be.an('array');",
+                  "});",
+                  "const camposObrigatorios = ['id', 'nome', 'telefone', 'dataNascimento', 'diaAniversario', 'aniversarioHoje'];",
+                  "pm.test('Itens possuem contrato DTO limpo sem entidades JPA', function () {",
+                  "    lista.forEach(function (item) {",
+                  "        camposObrigatorios.forEach(function (campo) {",
+                  "            pm.expect(item).to.have.property(campo);",
+                  "        });",
+                  "        pm.expect(item).to.not.have.property('usuario');",
+                  "        pm.expect(item).to.not.have.property('usuarioId');",
+                  "        pm.expect(item).to.not.have.property('ativo');",
+                  "        pm.expect(item).to.not.have.property('observacoesGerais');",
+                  "        pm.expect(item.diaAniversario).to.match(/^\\d{2}\\/\\d{2}$/);",
+                  "    });",
+                  "});",
+                  "pm.variables.set('aniversariantesIdsA', JSON.stringify(lista.map(function (i) { return i.id; })));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/aniversariantes?periodo=SEMANA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "aniversariantes"
+              ],
+              "query": [
+                {
+                  "key": "periodo",
+                  "value": "SEMANA"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "9.3 B lista aniversariantes — Isolamento de domínio (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const listaB = pm.response.json();",
+                  "pm.test('Resposta deve ser um array JSON', function () {",
+                  "    pm.expect(listaB).to.be.an('array');",
+                  "});",
+                  "const idsA = JSON.parse(pm.variables.get('aniversariantesIdsA') || '[]');",
+                  "pm.test('Nenhuma cliente de A aparece na lista de B', function () {",
+                  "    listaB.forEach(function (item) {",
+                  "        pm.expect(idsA).to.not.include(item.id);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/aniversariantes?periodo=SEMANA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "aniversariantes"
+              ],
+              "query": [
+                {
+                  "key": "periodo",
+                  "value": "SEMANA"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "9.4 Parâmetro periodo inválido — GET /clientes/aniversariantes?periodo=MES (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Retorna 400 Bad Request para período inválido', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "const err = pm.response.json();",
+                  "pm.test('ApiErrorResponse válido para 400 sem stack trace', function () {",
+                  "    pm.expect(err.status).to.eql(400);",
+                  "    pm.expect(err.path).to.eql('/clientes/aniversariantes');",
+                  "    pm.expect(err).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/aniversariantes?periodo=MES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "aniversariantes"
+              ],
+              "query": [
+                {
+                  "key": "periodo",
+                  "value": "MES"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "9.5 Sem token — GET /clientes/aniversariantes?periodo=DIA (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Retorna 401 Unauthorized sem header Authorization', function () {",
+                  "    pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "const err = pm.response.json();",
+                  "pm.test('ApiErrorResponse válido para 401', function () {",
+                  "    pm.expect(err.status).to.eql(401);",
+                  "    pm.expect(err.path).to.eql('/clientes/aniversariantes');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/aniversariantes?periodo=DIA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "aniversariantes"
+              ],
+              "query": [
+                {
+                  "key": "periodo",
+                  "value": "DIA"
+                }
               ]
             }
           }

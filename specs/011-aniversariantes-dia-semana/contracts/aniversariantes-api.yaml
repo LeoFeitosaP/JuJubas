@@ -1,0 +1,198 @@
+openapi: 3.1.0
+info:
+  title: Software da Juju — Aniversariantes API
+  version: 1.0.0
+  description: >
+    Contrato OpenAPI do card [S4-02] para consulta de Aniversariantes do Dia e da Semana
+    com isolamento estrito por cabeleireira autenticada.
+
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local de desenvolvimento
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Clientes
+    description: CRUD, busca e CRM de aniversariantes com isolamento estrito por cabeleireira
+
+paths:
+  /clientes/aniversariantes:
+    get:
+      tags:
+        - Clientes
+      summary: Listar aniversariantes do dia ou da semana da cabeleireira autenticada
+      description: >
+        Retorna as clientes ativas da cabeleireira autenticada cujo dia e mês de
+        data_nascimento (ignorando o ano de nascimento) coincidem com o período solicitado.
+        Clientes sem data de nascimento preenchida ou inativadas logicamente são ignoradas.
+        A visão semanal adota janela móvel de 7 dias corridos (hoje até hoje + 6 dias),
+        tratando viradas de mês e de ano em ordem cronológica real.
+      operationId: listarAniversariantes
+      parameters:
+        - name: periodo
+          in: query
+          required: false
+          description: >
+            Escopo temporal da consulta (aceita maiúsculas/minúsculas).
+            Quando omitido, assume DIA por padrão.
+          schema:
+            type: string
+            enum:
+              - DIA
+              - SEMANA
+            default: DIA
+      responses:
+        '200':
+          description: Lista ordenada cronologicamente de aniversariantes (ou lista vazia [] quando não houver ocorrências)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AniversarianteResponse'
+              examples:
+                visaoDia:
+                  summary: Aniversariantes do dia (24/12/2026)
+                  value:
+                    - id: 12
+                      nome: Ana Beatriz Souza
+                      telefone: '(11) 98888-7777'
+                      dataNascimento: '1992-12-24'
+                      diaAniversario: '24/12'
+                      aniversarioHoje: true
+                    - id: 18
+                      nome: Mariana Oliveira
+                      telefone: '11999991234'
+                      dataNascimento: '1985-12-24'
+                      diaAniversario: '24/12'
+                      aniversarioHoje: true
+                visaoSemanaViradaAno:
+                  summary: Aniversariantes da semana em virada de ano (29/12/2026 a 04/01/2027)
+                  value:
+                    - id: 21
+                      nome: Camila Costa
+                      telefone: '(11) 97777-6666'
+                      dataNascimento: '1990-12-29'
+                      diaAniversario: '29/12'
+                      aniversarioHoje: true
+                    - id: 7
+                      nome: Juliana Mendes
+                      telefone: '(11) 96666-5555'
+                      dataNascimento: '1988-12-31'
+                      diaAniversario: '31/12'
+                      aniversarioHoje: false
+                    - id: 33
+                      nome: Beatriz Lima
+                      telefone: '(11) 95555-4444'
+                      dataNascimento: '1998-01-02'
+                      diaAniversario: '02/01'
+                      aniversarioHoje: false
+                listaVazia:
+                  summary: Nenhuma aniversariante no período
+                  value: []
+        '400':
+          description: Parâmetro periodo em branco ou com valor inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-24T10:50:00Z'
+                status: 400
+                error: Bad Request
+                message: "Parâmetro 'periodo' inválido. Valores permitidos: DIA, SEMANA."
+                path: /clientes/aniversariantes
+        '401':
+          description: Token JWT ausente, inválido, adulterado ou expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-24T10:50:00Z'
+                status: 401
+                error: Unauthorized
+                message: Autenticação necessária ou token inválido/expirado.
+                path: /clientes/aniversariantes
+        '403':
+          description: Acesso negado para o contexto autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: '2026-12-24T10:50:00Z'
+                status: 403
+                error: Forbidden
+                message: Acesso negado ao recurso solicitado.
+                path: /clientes/aniversariantes
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    AniversarianteResponse:
+      type: object
+      required:
+        - id
+        - nome
+        - telefone
+        - dataNascimento
+        - diaAniversario
+        - aniversarioHoje
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único da cliente ativa
+          example: 12
+        nome:
+          type: string
+          description: Nome completo da cliente
+          example: Ana Beatriz Souza
+        telefone:
+          type: string
+          description: Telefone cadastrado da cliente (íntegro para montagem de wa.me no frontend)
+          example: '(11) 98888-7777'
+        dataNascimento:
+          type: string
+          format: date
+          description: Data de nascimento completa cadastrada (YYYY-MM-DD)
+          example: '1992-12-24'
+        diaAniversario:
+          type: string
+          pattern: '^\d{2}/\d{2}$'
+          description: Dia e mês do aniversário formatados (dd/MM)
+          example: '24/12'
+        aniversarioHoje:
+          type: boolean
+          description: Indica se o aniversário ocorre exatamente na data atual
+          example: true
+
+    ApiErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          format: int32
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string

@@ -42,4 +42,30 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
             @Param("termo") String termo);
 
     Optional<Cliente> findByIdAndUsuarioIdAndAtivoTrue(Long id, Long usuarioId);
+
+    @Query("""
+            SELECT new com.br.lfp.jujubas.cliente.repository.AniversarianteCandidato(
+                c.id, c.nome, c.telefone, c.dataNascimento
+            )
+            FROM Cliente c
+            WHERE c.usuario.id = :usuarioId
+              AND c.ativo = true
+              AND c.dataNascimento IS NOT NULL
+              AND (
+                  (EXTRACT(MONTH FROM c.dataNascimento) = :mesInicio
+                      AND EXTRACT(DAY FROM c.dataNascimento) BETWEEN :diaInicio AND :diaFimMesInicio)
+                  OR
+                  (:cruzaMes = true
+                      AND EXTRACT(MONTH FROM c.dataNascimento) = :mesFim
+                      AND EXTRACT(DAY FROM c.dataNascimento) BETWEEN 1 AND :diaFim)
+              )
+            """)
+    List<AniversarianteCandidato> findCandidatosAniversariantes(
+            @Param("usuarioId") Long usuarioId,
+            @Param("mesInicio") int mesInicio,
+            @Param("diaInicio") int diaInicio,
+            @Param("diaFimMesInicio") int diaFimMesInicio,
+            @Param("cruzaMes") boolean cruzaMes,
+            @Param("mesFim") int mesFim,
+            @Param("diaFim") int diaFim);
 }
