@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "8e11c5f0-8a4e-4d5e-a10d-9d4f7b122026",
-    "name": "Software da Juju — API Completa (Auth, Clientes, Catálogo, Agenda, Ficha Técnica, Retornos Pendentes e Aniversariantes)",
-    "description": "Coleção Postman Collection v2.1 (compatível com Postman e Insomnia) cobrindo os 22 endpoints das Semanas 2, 3 e 4 (Auth, Clientes, Catálogo de Serviços, Agenda/Atendimentos com Preço Praticado, Transições de Status, Ficha Técnica/Histórico da Cliente, Retornos Pendentes, Aniversariantes do Dia e da Semana e Isolamento Multi-tenant entre Cabeleireira A e B). Todas as variáveis, headers e payloads já estão pré-configurados com dados sintéticos locais e geração automática de e-mails únicos: basta executar as requisições em ordem, sem editar body ou header.",
+    "name": "Software da Juju — API Completa (Auth, Clientes, Catálogo, Agenda, Ficha Técnica, Retornos Pendentes, Aniversariantes e Despesas)",
+    "description": "Coleção Postman Collection v2.1 (compatível com Postman e Insomnia) cobrindo os 27 endpoints das Semanas 2, 3 e 4 (Auth, Clientes, Catálogo de Serviços, Agenda/Atendimentos com Preço Praticado, Transições de Status, Ficha Técnica/Histórico da Cliente, Retornos Pendentes, Aniversariantes do Dia e da Semana, Despesas do Salão (Financeiro) e Isolamento Multi-tenant entre Cabeleireira A e B). Todas as variáveis, headers e payloads já estão pré-configurados com dados sintéticos locais e geração automática de e-mails únicos: basta executar as requisições em ordem, sem editar body ou header.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -125,6 +125,14 @@
       "key": "atendimentoIdB",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "despesaId",
+      "value": ""
+    },
+    {
+      "key": "despesaIdB",
+      "value": ""
     }
   ],
   "item": [
@@ -6123,6 +6131,841 @@
                   "key": "periodo",
                   "value": "DIA"
                 }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Despesas (Financeiro)",
+      "description": "Validação manual do card [S4-03] (POST/GET/PUT/DELETE /despesas): cadastro, ordenação decrescente por data, filtros opcionais por período (inicio/fim) e categoria (case-insensitive), período invertido (400), detalhamento, atualização, payload inválido (400), ID inexistente (404), isolamento cross-tenant (404), exclusão definitiva (204) e confirmação pós-exclusão (404). Utiliza apenas variáveis {{baseUrl}}, {{token}}, {{tokenB}}, {{despesaId}} e {{despesaIdB}} sem credenciais hardcoded.",
+      "item": [
+        {
+          "name": "10.1 A cria despesa (Produtos) — POST /despesas (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Contrato DTO limpo e valores exatos', function () {",
+                  "    pm.expect(body).to.have.all.keys('id', 'descricao', 'valor', 'data', 'categoria');",
+                  "    pm.expect(body).to.not.have.property('usuario');",
+                  "    pm.expect(body).to.not.have.property('usuarioId');",
+                  "    pm.expect(body.valor).to.eql(245.9);",
+                  "    pm.expect(body.categoria).to.eql('Produtos');",
+                  "});",
+                  "pm.test('Salva despesaId', function () {",
+                  "    pm.environment.set('despesaId', String(body.id));",
+                  "    pm.collectionVariables.set('despesaId', String(body.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Compra de oxidante e descolorante profissional\",\n  \"valor\": 245.9,\n  \"data\": \"2026-12-20\",\n  \"categoria\": \"Produtos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/despesas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.2 A cria segunda despesa (Aluguel) — POST /despesas (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Contrato DTO limpo', function () {",
+                  "    pm.expect(body).to.have.all.keys('id', 'descricao', 'valor', 'data', 'categoria');",
+                  "    pm.expect(body.categoria).to.eql('Aluguel');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Aluguel do salão dezembro\",\n  \"valor\": 1800.0,\n  \"data\": \"2026-12-05\",\n  \"categoria\": \"Aluguel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/despesas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.3 B cria despesa própria — POST /despesas (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Salva despesaIdB', function () {",
+                  "    pm.environment.set('despesaIdB', String(body.id));",
+                  "    pm.collectionVariables.set('despesaIdB', String(body.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Secador profissional exclusivo da B\",\n  \"valor\": 650.0,\n  \"data\": \"2026-12-20\",\n  \"categoria\": \"Produtos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/despesas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.4 A lista todas as despesas ordenadas por data desc — GET /despesas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "const idB = Number(pm.environment.get('despesaIdB') || pm.collectionVariables.get('despesaIdB'));",
+                  "pm.test('Ordenação decrescente por data e sem vazamento da B', function () {",
+                  "    pm.expect(lista).to.be.an('array').that.is.not.empty;",
+                  "    for (let i = 1; i < lista.length; i++) {",
+                  "        pm.expect(lista[i - 1].data >= lista[i].data).to.eql(true);",
+                  "    }",
+                  "    lista.forEach(function (d) {",
+                  "        pm.expect(d.id).to.not.eql(idB);",
+                  "        pm.expect(d).to.not.have.property('usuario');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.5 A filtra despesas por período — GET /despesas?inicio=2026-12-10&fim=2026-12-31 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Todas as despesas dentro do intervalo inclusivo', function () {",
+                  "    pm.expect(lista).to.be.an('array');",
+                  "    lista.forEach(function (d) {",
+                  "        pm.expect(d.data >= '2026-12-10' && d.data <= '2026-12-31').to.eql(true);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas?inicio=2026-12-10&fim=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-10"
+                },
+                {
+                  "key": "fim",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.6 A filtra despesas por categoria (case-insensitive) — GET /despesas?categoria=produtos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Apenas categoria produtos', function () {",
+                  "    pm.expect(lista).to.be.an('array').that.is.not.empty;",
+                  "    lista.forEach(function (d) {",
+                  "        pm.expect(d.categoria.toLowerCase()).to.eql('produtos');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas?categoria=produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "produtos"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.7 A filtra por período e categoria combinados — GET /despesas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Atende período e categoria simultaneamente', function () {",
+                  "    pm.expect(lista).to.be.an('array').that.is.not.empty;",
+                  "    lista.forEach(function (d) {",
+                  "        pm.expect(d.data >= '2026-12-15' && d.data <= '2026-12-25').to.eql(true);",
+                  "        pm.expect(d.categoria.toLowerCase()).to.eql('produtos');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas?inicio=2026-12-15&fim=2026-12-25&categoria=Produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-15"
+                },
+                {
+                  "key": "fim",
+                  "value": "2026-12-25"
+                },
+                {
+                  "key": "categoria",
+                  "value": "Produtos"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.8 Período inválido (inicio > fim) — GET /despesas (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "const err = pm.response.json();",
+                  "pm.test('ApiErrorResponse padronizado sem trace', function () {",
+                  "    pm.expect(err.status).to.eql(400);",
+                  "    pm.expect(err).to.not.have.property('trace');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas?inicio=2026-12-31&fim=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "fim",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.9 A detalha despesa por ID — GET /despesas/{{despesaId}} (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Retorna DTO da despesa solicitada', function () {",
+                  "    pm.expect(body).to.have.all.keys('id', 'descricao', 'valor', 'data', 'categoria');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas/{{despesaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas",
+                "{{despesaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.10 A atualiza despesa — PUT /despesas/{{despesaId}} (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Dados atualizados corretamente', function () {",
+                  "    pm.expect(body.valor).to.eql(260);",
+                  "    pm.expect(body.categoria).to.eql('Insumos');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Compra de oxidante e descolorante (nota corrigida)\",\n  \"valor\": 260.0,\n  \"data\": \"2026-12-20\",\n  \"categoria\": \"Insumos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/despesas/{{despesaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas",
+                "{{despesaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.11 Payload inválido (valor <= 0 e campos vazios) — POST /despesas (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "const err = pm.response.json();",
+                  "pm.test('Contém fieldErrors padronizados', function () {",
+                  "    pm.expect(err.status).to.eql(400);",
+                  "    pm.expect(err.fieldErrors).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"   \",\n  \"valor\": 0,\n  \"data\": null,\n  \"categoria\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/despesas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.12 Detalhar despesa inexistente — GET /despesas/999999 (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 404 Not Found', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "const err = pm.response.json();",
+                  "pm.test('ApiErrorResponse válido para 404', function () {",
+                  "    pm.expect(err.status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.13 Isolamento: A tenta acessar despesa da B — GET /despesas/{{despesaIdB}} (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 404 Not Found (anti-enumeração)', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});",
+                  "const err = pm.response.json();",
+                  "pm.test('ApiErrorResponse válido sem vazar existência', function () {",
+                  "    pm.expect(err.status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas/{{despesaIdB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas",
+                "{{despesaIdB}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.14 A exclui própria despesa — DELETE /despesas/{{despesaId}} (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 204 No Content', function () {",
+                  "    pm.expect(pm.response.code).to.eql(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas/{{despesaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas",
+                "{{despesaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10.15 Confirmar despesa excluída retorna 404 — GET /despesas/{{despesaId}} (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nunca deve retornar erro 500', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Status 404 Not Found após exclusão', function () {",
+                  "    pm.expect(pm.response.code).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/despesas/{{despesaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "despesas",
+                "{{despesaId}}"
               ]
             }
           }
